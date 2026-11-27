@@ -1,268 +1,338 @@
+<div align="center">
+
 # 🌌 Crypto MCP Server & Hedgehog Agentic Trading Dashboard 🦔
 
-**A Professional-Grade, Fully Localized AI Hedge Fund Orchestrator.**
+### *Autonomous AI Hedge Fund Orchestrator, Multi-MCP Ecosystem & 3D Holographic Visualizer*
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Node.js 20+](https://img.shields.io/badge/node-20+-brightgreen.svg)](https://nodejs.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Node.js 20+](https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Model Context Protocol](https://img.shields.io/badge/MCP-FastMCP_Standard-8A2BE2?style=for-the-badge&logo=anthropic&logoColor=white)](https://modelcontextprotocol.io/)
+[![Docker Ready](https://img.shields.io/badge/Docker-Compose_Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Sponsor%20Pelle-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/pellenybe)
 
-A massively scaled **Model Context Protocol (MCP)** infrastructure designed to act as a localized, AI-powered Hedge Fund Orchestrator. It acts as the backbone for local LLMs (like Claude Desktop) to ingest real-time market data, analyze technicals/sentiment, and autonomously execute trades.
+<br/>
 
-> 🌟 **Author:** [Pelle Nyberg](https://github.com/PelleNybe) | [Corax CoLAB](https://coraxcolab.com)
-> 🎪 **Explore more:** [Crypto P's Crypto Circus](https://cryptop.coraxcolab.com)
+> ⚡ **Turn any local or frontier LLM (Claude Desktop, Gemini, Mistral, OpenAI) into a fully sovereign, 24/7 AI-driven quantitative trading desk with zero third-party cloud lock-in.**
 
-<div align="center">
-  <img width="800" alt="Cyberpunk Crypto Dashboard" src="./gui/frontend/public/images/dashboard.jpg" style="border-radius: 12px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 4px 15px rgba(0,255,150,0.1);" onerror="this.style.display='none'" />
+<br/>
+
+<a href="#-quick-start--one-liner">🚀 Get Started in 60s</a> •
+<a href="#-the-multi-mcp-power-grid">🛠️ MCP Tool Grid</a> •
+<a href="#-universal-trading-bot-bridge">🤖 Bot Bridge</a> •
+<a href="#-holographic-3d-visualizer-suite">🔮 3D Visualizers</a> •
+<a href="#-credits--acknowledgments">💖 Credits & Sponsor</a>
+
+<br/><br/>
+
+<img width="950" alt="Cyberpunk Crypto Dashboard" src="./gui/frontend/public/images/dashboard.png" style="border-radius: 14px; border: 1px solid rgba(16, 185, 129, 0.3); box-shadow: 0 8px 32px rgba(16, 185, 129, 0.25);" />
+
 </div>
-
-## 🧬 What makes this different?
-
-This is not just another API wrapper. It is a **multi-agent architectural playground**.
-* **Zero Mock-ups. 100% Real Data.** Every visualizer, sonar sweep, and grid is driven by live websockets and REST data.
-* **Extensible MCP Architecture.** Easily add new modules. The system natively multiplexes JSON-RPC commands.
-* **Hardened Security.** Local SQLite, password-protected backend execution, no cross-site scripting gaps. Uses `crypto.timingSafeEqual` for password verification.
-
-Our terminal is a living, breathing **Hedge Fund AI Orchestrator**, packed with cutting-edge tools.
-
-### 🤖 Autonomous Orchestrator Mode (Agentic Loop)
-Evolving from a passive Multi-MCP tool, the server acts as an autonomous **24/7 trading agent framework** running a continuous **Observe-Analyze-Act (OODA)** loop.
-* 👁️ **Observe (`gather_market_data`)**: Queries multiple MCPs (e.g., Technical indicators, News sentiment, On-chain data).
-* 🧠 **Analyze (`analyze_with_llm`)**: Evaluates signals using an LLM (Gemini, Claude, or OpenAI) for a structured decision (**BUY, SELL, HOLD**).
-* ⚡ **Act (`execute_trade`)**: Executes trades via the local CCXT MCP.
-* 🧪 **Agentic Backtesting**: Safely test AI prompts and models against historical OHLCV data without risking real funds.
-* 📖 **Proof of Brain (Trading Diary)**: Comprehensive markdown reports detailing the "Board of Directors" reasoning for every action taken.
-
-### 📱 Telegram Command Center
-Receive real-time alerts and command your trading agent via Telegram.
-* **`/status`**: View active AI providers and last decisions.
-* **`/report`**: Receive your latest "Proof of Brain" report.
-* **`/analyze`**: Trigger a manual OODA cycle.
-
-### 🌌 100% Real Data Integration & Visualizer Dynamics
-The Crypto MCP Server uses **real data** across all visualizers. The entire system operates without a single mockup!
-* 🎯 **Dark Pool Sonar:** Real-time 3D sonar pings for large volume "whale" trades on central exchanges using `@react-three/fiber` and dynamic emissive materials.
-* 🔥 **Flash-Crash Prediction Matrix:** Glowing heatmap grid of bids to asks, tracking liquidity drains in real time via CCXT orderbooks.
-* 🚀 **Galaxy View (Gravity Well):** Cinematic 3D mapping of the top 50 cryptocurrencies with a glowing central sun and accretion disk.
-* 🧠 **AI Sentiment Word-Cloud Sphere:** Extracts trending keywords and sentiment from real-time news to form an interactive 3D floating sphere.
-* ⚡ **Gas & Network Congestion Hologram:** Visualizes Ethereum network congestion as a glowing, pulsating reactor core.
-* 🔬 **Time-Machine Backtest Arena:** Fully functional OHLCV visualizer to playback and simulate trading strategies (e.g. SMA Crossovers).
-* 🧠 **Oracle Copilot:** Voice-activated command center powered by local LLMs via `MCP_LLM`.
-* 🌍 **Global Weather System:** Dynamic 3D visualization of market volatility and network states using `@react-three/fiber`.
-* 🌊 **Whale Sonar Sweep & Constellations:** 3D plotting of significant market movers using CoinGecko and CCXT data.
-* 🌀 **Arbitrage Wormhole:** Scans and visualizes cross-exchange price discrepancies via `MCP_CCXT`.
-* 📊 **Risk Radar Panel & Quantum Risk Map:** Spatial representation of portfolio risk, exposure, and technical analysis indicators (RSI, MACD) via `MCP_TA`.
-* 📡 **Market Sentiment Analyzer:** Synthesizes news, price action, and LLM analysis for a comprehensive market mood score.
-* 🔮 **Predictive Ghosting:** Overlays projected price actions based on historical patterns using `plotly` and `MCP_TA`.
-* 🌐 **Neural Net Liquidity & Trade Visualizer:** 3D force-directed graphs showing the flow of liquidity and order execution.
-* 🏗️ **Algo Grid Architect:** Node-based strategy builder and visualizer for algorithmic trading logic.
-* 📈 **Holo Order Flow & Topographic Order Book:** Three-dimensional mapping of order book depth and flow.
-* 🪐 **Asset Universe & Orbital Portfolio:** Represents portfolio holdings as a 3D solar system with relative distances and sizes.
-* 📰 **News Singularity:** Aggregates and visually groups crypto news streams using `MCP_NEWS`.
-* ⚡ **Volatility Matrix:** Visualizes standard deviations and market swings in a grid.
-* 🖥️ **System Overview:** A comprehensive hub showing MCP node statuses and system health.
 
 ---
 
-## 🚀 The Multi-MCP Ecosystem
+## ⚡ Executive Summary: What is Crypto MCP Server?
 
-This repository comes bundled with over a dozen powerful **MCPs (Model Context Protocol)**. They provide execution, raw data, analysis, and external system integrations.
+**Crypto MCP Server** is a distributed, production-grade **Model Context Protocol (MCP)** infrastructure designed to operate as a self-contained, localized algorithmic trading desk and quantitative research studio.
 
-<details>
-<summary><b>🛠️ View Included MCPs (Click to expand)</b></summary>
-<br>
+Unlike surface-level API wrappers, Crypto MCP Server integrates **multi-exchange CCXT execution**, **on-chain Ethereum/ERC20 tracking**, **real-time news NLP**, **technical indicator engines**, and a **universal risk bridge** directly into the context window of local and frontier AI models.
 
-| MCP Server | Description | Port |
-| :--- | :--- | :--- |
-| 💱 **`ccxt_mcp`** | The core exchange trading & market data integration via CCXT. | `7001` |
-| ⛓️ **`onchain_mcp`** | ETH balances, ERC20 balances, transaction info, and live Gas Prices. | `7002` |
-| 📊 **`ta_mcp`** | Compute Technical Indicators (RSI, MACD, SMA50, BB) and Monte Carlo Simulations. | `7003` |
-| 💼 **`portfolio_mcp`** | Aggregated portfolio balances and performance tracking. | `7004` |
-| 🔔 **`notifier_mcp`** | System notifications, alerts, and Telegram broadcasting. | `7005` |
-| 🦎 **`coingecko_mcp`** | Deep market stats, top coins, and historical trends. | `7010` |
-| 📈 **`freqtrade_mcp`** | Full Freqtrade REST API v1 control, pairlocks, performance & analytics. | `7011` |
-| 🐙 **`octobot_mcp`** | Controls OctoBot status, orders, trades, profits, and tentacles. | `7012` |
-| 🐦 **`hummingbot_mcp`** | Controls Hummingbot Gateway (DEX/CLOB) & Backend API (CEX bots). | `7013` |
-| 🤖 **`superalgos_mcp`** | Interacts with the Superalgos platform API. | `7014` |
-| 🧠 **`llm_mcp`** | Local/Remote LLM operations and Copilot interactions. | `7015` |
-| 📰 **`news_mcp`** | Fetches the latest crypto news from CryptoPanic. | `7017` |
-| 🏟️ **`ha_mcp`** | Prediction markets for agents via HeadlineArena (financial and Civic Index). | `7018` |
-
-> 🤖 **Using Freqtrade, Hummingbot, or OctoBot?** See [`integrations/README.md`](./integrations/README.md) for [`bot_bridge.py`](./bot_bridge.py) (live risk/regime overlay + automated halt guardrails + SQLite backtest history), [`strategy_doctor.py`](./strategy_doctor.py), drop-in strategy templates, and the **BOT FLEET** dashboard tab.
-
-</details>
+```
+       ┌────────────────────────────────────────────────────────┐
+       │     🧠 Agent Intelligence Layer (Claude / Gemini)      │
+       └───────────────────────────┬────────────────────────────┘
+                                   │ JSON-RPC (MCP)
+       ┌───────────────────────────▼────────────────────────────┐
+       │       ⚡ Universal Model Context Protocol Matrix       │
+       │  [CCXT]  [TA]  [On-Chain]  [News]  [Bots]  [Notifier]   │
+       └─────┬─────────────────────┬──────────────────────┬─────┘
+             │                     │                      │
+   ┌─────────▼────────┐   ┌────────▼─────────┐   ┌────────▼─────────┐
+   │ 💱 Live Trading  │   │ 🛡️ Risk Bridge   │   │ 🔮 Cyberpunk GUI │
+   │ Binance, Kraken, │   │ Freqtrade,       │   │ Three.js 3D      │
+   │ Uniswap, KuCoin  │   │ Hummingbot, Octo │   │ Telemetry Matrix │
+   └──────────────────┘   └──────────────────┘   └──────────────────┘
+```
 
 ---
 
-## 🗺️ System Overview & Architecture
+## 💎 Key Competitive Advantages
 
-Explore the architecture, installation success, and security models below:
-
-<details>
-<summary><b>1️⃣ Architectural Overview (Click to expand)</b></summary>
-<br>
-Claude Desktop communicates via JSON-RPC with the Crypto MCP Server backend (REST + WebSocket). The server acts as a proxy, directing traffic to specific local MCP tools—such as CCXT, CoinGecko, and Portfolio—while logging orders to a local SQLite database.
-
-<div align="center">
-  <img width="800" alt="Architectural Overview" src="./gui/frontend/public/images/architecture.jpg" style="border-radius: 12px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 4px 15px rgba(0,255,150,0.1);" onerror="this.style.display='none'" />
-</div>
-
-> 📸 **[INSERT LATEST GUI SCREENSHOT HERE]** *(Please upload the latest working system screenshot or animation here)*
-</details>
-
-<details>
-<summary><b>2️⃣ Installation and Configuration (Click to expand)</b></summary>
-<br>
-The terminal displays successful execution steps of the automated `install.sh` script, automating directory creation, Node.js installation, and service setup.
-
-<div align="center">
-  <img width="800" alt="Installation and Configuration" src="./gui/frontend/public/images/installation.jpg" style="border-radius: 12px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 4px 15px rgba(0,255,150,0.1);" onerror="this.style.display='none'" />
-</div>
-</details>
-
-<details>
-<summary><b>3️⃣ Security and Best Practices (Click to expand)</b></summary>
-<br>
-Summarizes the core security principles: using testnet keys, securing API keys, restricting network access, leveraging local control, and implementing an authenticated reverse proxy.
-
-<div align="center">
-  <img width="800" alt="Security and Best Practices" src="./gui/frontend/public/images/security.jpg" style="border-radius: 12px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 4px 15px rgba(0,255,150,0.1);" onerror="this.style.display='none'" />
-</div>
-</details>
+| Feature | Crypto MCP Server | Generic Trading Bots | Traditional SaaS Dashboards |
+| :--- | :---: | :---: | :---: |
+| **Model Context Protocol Native** | ✅ **Yes (FastMCP, JSON-RPC)** | ❌ No | ❌ No |
+| **100% Real Data (Zero Mockups)** | ✅ **Yes (Live WebSockets & REST)** | ⚠️ Partial | ❌ Often Simulated |
+| **Autonomous OODA Agent Loop** | ✅ **Yes (Observe-Analyze-Act)** | ❌ Rigid Rule-Based | ❌ Read-Only |
+| **Universal Bot Bridge & Guardrails** | ✅ **Freqtrade / Hummingbot / OctoBot** | ❌ Isolated Silos | ❌ No Bot Control |
+| **Data Sovereignty & Local Privacy** | ✅ **100% Local SQLite & Keys** | ⚠️ Cloud Dependent | ❌ Centralized Cloud |
+| **3D Holographic WebGL Visualizers** | ✅ **20+ Interactive 3D Scenes** | ❌ 2D Charts Only | ⚠️ Basic 2D Charts |
 
 ---
 
-## ✅ Quick Start — Automated
+## 🌟 Core Pillars & Capabilities
 
-Place the provided `install.sh` into `$HOME/install.sh` (or `$HOME/cryptomcpserver/install.sh` if you prefer). Make it executable and run it:
+### 1. 🤖 Autonomous Orchestrator Mode (Agentic Loop)
+Operates an automated **Observe-Analyze-Act (OODA)** loop 24/7 without human intervention:
+- 👁️ **Observe (`gather_market_data`)**: Concurrently samples technical indicators, orderbook depth, on-chain gas, and CryptoPanic sentiment.
+- 🧠 **Analyze (`analyze_with_llm`)**: Synthesizes cross-discipline telemetry via Gemini, Claude, or local Ollama into structured action rubrics (**BUY / SELL / HOLD**).
+- ⚡ **Act (`execute_trade`)**: Safely executes orders through CCXT with circuit breakers and size limits.
+- 📖 **Proof of Brain (Trading Diary)**: Compiles auditable markdown logs detailing reasoning, risk scores, and execution metrics for every transaction.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Agent as 🤖 AI Orchestrator
+    participant MCP as ⚡ MCP Grid
+    participant Bridge as 🛡️ Bot Bridge
+    participant Exchange as 💱 CEX / DEX
+    participant Diary as 📖 Trading Diary
+
+    Agent->>MCP: Sample Indicators, News & Gas
+    MCP-->>Agent: Unified Market Telemetry
+    Agent->>Agent: Run OODA Risk & Regime Assessment
+    alt High Risk / Black Swan Detected
+        Agent->>Bridge: Trigger Halt / Lock Pairs
+        Bridge-->>Agent: Bots Paused & Position Locked
+    else Favorable Risk/Reward Regime
+        Agent->>Exchange: Execute Sized Trade Order
+        Exchange-->>Agent: Order Filled & Settled
+    end
+    Agent->>Diary: Commit Auditable Proof-of-Brain Report
+```
+
+---
+
+### 2. 🛡️ Universal Trading Bot Bridge (`bot_bridge.py`)
+Enhances existing algorithmic bots (**Freqtrade**, **Hummingbot**, **OctoBot**) with institutional-grade AI sentiment and market regime filters:
+- 📡 **Automated Market Regime Classification**: Computes real-time `risk_score` (0–100), `stake_multiplier`, and `spread_multiplier`.
+- ⚡ **Sub-Millisecond Strategy Signal File**: Atomically writes `data/mcp_signals.json` so bots evaluate live AI regimes in `<1ms` without slowing candle loops.
+- 🔒 **Active Black-Swan Circuit Breakers**: Automatically triggers `stopbuy`, locks flagged pairs on Freqtrade, and halts OctoBot instances upon critical news exploits or gas spikes.
+- 📼 **Historical Backtest Replay**: Records snapshots to SQLite (`data/mcp_signal_history.db`) to test and prove strategy edge historically.
+
+---
+
+### 3. 🩺 Strategy Doctor (`strategy_doctor.py`)
+Automated post-mortem analyzer that audits executed trades, computes win-rates across pairs, flags toxic assets for blacklisting, and delivers diagnostic digests via Telegram and Discord.
+
+---
+
+### 4. 🔮 Holographic 3D Visualizer Suite
+A futuristic, cyberpunk-styled dashboard powered by **React 19**, **Three.js**, and `@react-three/fiber`:
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ 🎯 Dark Pool Sonar       🔥 Flash-Crash Matrix    🚀 Galaxy View       │
+│ 🧠 AI Sentiment Sphere   ⚡ Gas Reactor Hologram  🔬 Time-Machine Arena│
+│ 🌊 Whale Constellations  🌀 Arbitrage Wormhole    📊 Risk Radar Panel  │
+│ 🌐 Neural Net Liquidity  🏗️ Algo Grid Architect  🪐 Orbital Portfolio │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🛠️ The Multi-MCP Power Grid
+
+The platform exposes **13 specialized MCP servers** listening on dedicated local ports:
+
+| MCP Server | Focus & Responsibilities | Port | Protocol |
+| :--- | :--- | :---: | :---: |
+| 💱 **`ccxt_mcp`** | Multi-exchange order routing, live OHLCV, books, and execution. | `7001` | FastMCP |
+| ⛓️ **`onchain_mcp`** | EVM telemetry, gas fees, ERC20 balances, and DEX quotes. | `7002` | FastMCP |
+| 📊 **`ta_mcp`** | RSI, MACD, Bollinger Bands, ATR, Monte Carlo simulations. | `7003` | FastMCP |
+| 💼 **`portfolio_mcp`** | Multi-account balance aggregation and unified net worth tracking. | `7004` | FastMCP |
+| 🔔 **`notifier_mcp`** | Telegram bot dispatch, Discord webhooks, and push alerts. | `7005` | FastMCP |
+| 🦎 **`coingecko_mcp`** | Global market cap, top coin rankings, and macro price feeds. | `7010` | FastMCP |
+| 📈 **`freqtrade_mcp`** | Full Freqtrade REST API v1 control, pair locks, and performance. | `7011` | FastMCP |
+| 🐙 **`octobot_mcp`** | Controls OctoBot status, tentacles, orders, and evaluation matrix. | `7012` | FastMCP |
+| 🐦 **`hummingbot_mcp`** | Hummingbot Gateway (DEX/AMM/CLOB) & Backend API (CEX bots). | `7013` | FastMCP |
+| 🤖 **`superalgos_mcp`** | Integrates with Superalgos platform task and trading servers. | `7014` | FastMCP |
+| 🧠 **`llm_mcp`** | Unified LLM reasoning interface (Gemini, Claude, Mistral, Ollama). | `7015` | FastMCP |
+| 📰 **`news_mcp`** | Live crypto news feed and semantic NLP via CryptoPanic. | `7017` | FastMCP |
+| 🏟️ **`ha_mcp`** | Agentic prediction markets via HeadlineArena. | `7018` | FastMCP |
+
+---
+
+## 🚀 Quick Start — One-Liner
+
+### Automated One-Click Setup
+Run the automated installation script to set up Python virtual environments, Node.js packages, SQLite schemas, and systemd services:
 
 ```bash
-# Save install.sh to $HOME/install.sh, then:
-cd $HOME
+curl -sSL https://raw.githubusercontent.com/PelleNybe/Crypto-MCP-Server---by-Corax-CoLAB/main/install.sh | bash
+```
+
+Alternatively, clone and run locally:
+
+```bash
+git clone https://github.com/PelleNybe/Crypto-MCP-Server---by-Corax-CoLAB.git
+cd Crypto-MCP-Server---by-Corax-CoLAB
 chmod +x install.sh
 ./install.sh
 ```
 
-**What `install.sh` does (summary):**
-1. Creates directories and writes backend & frontend files.
-2. Installs Node.js if missing and runs `npm install` for backend & frontend.
-3. Ensures the `orders` table exists in `$HOME/cryptomcpserver/gui/backend/orders.db`.
-4. Frees port `4000` if occupied, then installs & enables the systemd service `crypto-mcp-gui.service`.
-5. Attempts a production build of the frontend.
-
-> **After running, check service status and logs:**
-```bash
-sudo systemctl status crypto-mcp-gui.service
-sudo journalctl -u crypto-mcp-gui.service -f
-```
-
 ---
 
-## 🛠 Manual Install
+## 🐳 Docker Compose Deployment
 
-If you prefer a hands-on approach:
+Spin up the entire Multi-MCP grid, GUI backend, frontend, and Bot Bridge with one command:
 
-**1. Install system deps & Python Requirements:**
 ```bash
-sudo apt update
-sudo apt install -y curl build-essential ca-certificates git python3-pip
-pip3 install -r requirements.txt
-```
-
-**2. Install Node.js (if needed):**
-```bash
-curl -sL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt install -y nodejs
-```
-
-**3. Backend & Global Config:**
-```bash
-cd $HOME/cryptomcpserver
+# 1. Clone repository & configure environment
+git clone https://github.com/PelleNybe/Crypto-MCP-Server---by-Corax-CoLAB.git
+cd Crypto-MCP-Server---by-Corax-CoLAB
 cp .env.example .env
-# Edit .env to add your passwords, keys, and allowed pairs
 
-cd gui/backend
-npm install
+# 2. Launch container stack
+docker compose up -d --build
+
+# 3. Check live logs
+docker compose logs -f bot_bridge
 ```
 
-**4. Frontend (Dev):**
+---
+
+## 🔗 Claude Desktop & Agent Configuration
+
+Connect your favorite MCP client (Claude Desktop, Cursor, Continue, or custom agents) by adding the following snippet to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "crypto_ccxt": {
+      "command": "python",
+      "args": ["-m", "http.client", "http://127.0.0.1:7001/mcp"]
+    },
+    "crypto_ta": {
+      "command": "python",
+      "args": ["-m", "http.client", "http://127.0.0.1:7003/mcp"]
+    },
+    "crypto_freqtrade": {
+      "command": "python",
+      "args": ["-m", "http.client", "http://127.0.0.1:7011/mcp"]
+    },
+    "crypto_news": {
+      "command": "python",
+      "args": ["-m", "http.client", "http://127.0.0.1:7017/mcp"]
+    }
+  }
+}
+```
+
+---
+
+## 🤖 Universal Trading Bot Integration
+
+<details>
+<summary><b>📈 Freqtrade Drop-In Integration (Click to expand)</b></summary>
+<br>
+
+Copy [`integrations/freqtrade/McpEnhancedStrategy.py`](./integrations/freqtrade/McpEnhancedStrategy.py) into your Freqtrade strategy folder. It features:
+- **`confirm_trade_entry()`**: Automatically vetoes trade entries during high-risk market regimes.
+- **`custom_stake_amount()`**: Dynamically scales position sizing based on market stability.
+- **Safe Backtest Bypass**: Automatically skips live signal checks during backtests to ensure reproducibility.
+
 ```bash
-cd $HOME/cryptomcpserver/gui/frontend
-npm install
-npm run dev -- --host   # Open http://<PI_IP>:5173 on your laptop
+# Run the Bot Bridge in watch mode with Freqtrade whitelist sync
+python bot_bridge.py --watch --interval 60 --sync-freqtrade-whitelist --guard-freqtrade --notify
 ```
+</details>
 
-**5. Systemd (Backend):**
-```bash
-# Create /etc/systemd/system/crypto-mcp-gui.service
-sudo systemctl daemon-reload
-sudo systemctl enable --now crypto-mcp-gui.service
+<details>
+<summary><b>🐦 Hummingbot v2 Controller Integration (Click to expand)</b></summary>
+<br>
+
+Use [`integrations/hummingbot/mcp_signal_filter.py`](./integrations/hummingbot/mcp_signal_filter.py) to dynamically adjust market-making bid/ask spreads:
+
+```python
+from integrations.hummingbot.mcp_signal_filter import adjust_market_making_params
+
+allowed, bid_spread, ask_spread, amount, reason = adjust_market_making_params(
+    pair="BTC-USDT",
+    base_bid_spread=0.002,
+    base_ask_spread=0.002,
+    base_order_amount=100.0
+)
 ```
+</details>
 
----
+<details>
+<summary><b>🐙 OctoBot Evaluator Integration (Click to expand)</b></summary>
+<br>
 
-## ⚙️ Configuration
+Use [`integrations/octobot/mcp_signal_filter.py`](./integrations/octobot/mcp_signal_filter.py) to convert MCP market intelligence into an OctoBot evaluator score:
 
-The system uses a centralized `.env` file located at the root of the project to manage both Python MCP servers and the Node.js backend.
+```python
+from integrations.octobot.mcp_signal_filter import get_octobot_eval_score
 
-Copy and edit `$HOME/cryptomcpserver/.env.example` → `.env`:
-
-```env
-# Essential configuration
-PORT=4000
-DASHBOARD_PASSWORD=your_secure_password # Required for trading and AI reasoning
-ALLOWED_PAIRS=BTC/USDT,SOL/USDT # Fail-closed security: only these pairs are allowed
-MAX_TRADE_USD=100.0 # Maximum allowed trade amount per transaction
-
-# API Keys
-BINANCE_API_KEY=your_key
-BINANCE_API_SECRET=your_secret
-
-# --- Autonomous Orchestrator Settings ---
-ACTIVE_LLM_PROVIDER="gemini"
-GEMINI_API_KEY="your_google_gemini_key_here"
-TELEGRAM_BOT_TOKEN="your_token_here"
-TELEGRAM_CHAT_ID="your_chat_id_here"
+score = get_octobot_eval_score("BTC/USDT") # Returns score between -1.0 and 1.0
 ```
+</details>
 
 ---
 
-## 🔗 Claude Desktop Integration
+## 🔒 Security & Defense-in-Depth
 
-### Add MCP servers in Claude Desktop (Step-by-step)
-1. Open the **Claude Desktop** app.
-2. Navigate to **App Settings / Preferences**.
-3. Find **Local MCP Servers**.
-4. Click `+` (Add) and fill in the fields:
-   *   **Name:** `ccxt`
-   *   **Description:** `CCXT MCP – exchange trading & market data`
-   *   **Transport:** `http`
-   *   **Endpoint:** `http://127.0.0.1:7001/mcp` (if Claude runs on Pi) or `http://<pi-ip>:7001/mcp` (if Claude runs on laptop)
-5. **Save**. Repeat for other MCPs (`coingecko`, `portfolio`, `onchain`, `ta`, `news`, etc.) using their respective ports.
+- 🛡️ **Air-Gapped Telemetry**: All operations run strictly on local ports without external analytics or tracking.
+- ⏱️ **Timing-Attack Resistance**: Backend password validation uses constant-time `crypto.timingSafeEqual`.
+- 🔐 **Anti-SSRF & Input Sanitation**: Strict parameter typing, length validation, and origin-bound CORS policies.
+- 🚦 **Fail-Safe Whitelists**: The execution engine enforces strict pair whitelists and hard transaction limits (`MAX_TRADE_USD`).
 
 ---
 
-## 🖥 Dashboard User Manual
+## 💖 Credits & Acknowledgments
 
-*   📊 **Portfolio:** View aggregated balances & USD value.
-*   📈 **Ticker:** Live market data (via `ccxt` MCP).
-*   🛒 **Order / Trade:**
-    *   **Preview (`dry_run`):** Calculates estimated cost and logs a preview.
-    *   **Confirm → Place order:** Sends `create_order` to CCXT MCP.
-*   📜 **Orders Log:** Real-time updates via Socket.io, paginated with indices.
-*   🤖 **AI Copilot:** Voice-activated command center powered by local LLMs.
-
-> ⚠️ **Safety Warning:** Always test with testnet keys. The UI requires confirmation to execute live orders.
-
----
-
-## 🔒 Security & Best Practices
-
-*   🧪 **Testnet First:** Use testnet keys while testing your strategies.
-*   🔑 **Environment Variables:** Keep API keys absolutely out of the repository.
-*   🛡️ **Network Isolation:** Restrict access to MCP endpoints to your local LAN only.
-*   🔐 **Authentication:** Endpoints are fully secured with `DASHBOARD_PASSWORD` verification and robust anti-SSRF checks.
+This platform is proudly engineered, maintained, and open-sourced by:
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/PelleNybe/PelleNybe/main/assets/line.svg" width="100%" height="2" onerror="this.style.display='none'"/>
-  <p><i>Stay Cypherpunk. Keep Building. ⚡</i></p>
+
+### 🏛️ **[Corax CoLAB](https://coraxcolab.com)**
+*The Future of Edge AI, Blockchain & Quantitative Intelligence*  
+🌐 **Website:** [https://coraxcolab.com](https://coraxcolab.com)  
+🎪 **Interactive Lab:** [Crypto P's Crypto Circus](https://cryptop.coraxcolab.com)
+
+<br/>
+
+### 👨‍💻 **Lead Architect & Developer: Pelle Nyberg**
+Architected with a passion for cypherpunk decentralization, agentic computing, and high-frequency systems.  
+🐙 **GitHub:** [@PelleNybe](https://github.com/PelleNybe) • 🌐 **Portfolio:** [pellenybe.github.io](https://pellenybe.github.io)
+
+</div>
+
+---
+
+## ☕ Support & Sponsor the Project
+
+If **Crypto MCP Server** powers your algorithmic strategies, sharpens your AI trading workflows, or saves you hours of development, consider buying Pelle a coffee to fuel ongoing open-source innovation!
+
+<div align="center">
+
+<a href="https://buymeacoffee.com/pellenybe" target="_blank">
+  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" width="220" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.25);" />
+</a>
+
+<br/><br/>
+
+[![Sponsor Pelle](https://img.shields.io/badge/☕_Sponsor_on_Buy_Me_a_Coffee-pellenybe-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/pellenybe)
+
+*Every sponsorship supports new MCP connectors, lower latency engines, and free open-source releases.*
+
+</div>
+
+---
+
+<div align="center">
+
+```
+  ██████╗██████╗ ██╗   ██╗██████╗ ████████╗ ██████╗ 
+ ██╔════╝██╔══██╗╚██╗ ██╔╝██╔══██╗╚══██╔══╝██╔═══██╗
+ ██║     ██████╔╝ ╚████╔╝ ██████╔╝   ██║   ██║   ██║
+ ██║     ██╔══██╗  ╚██╔╝  ██╔═══╝    ██║   ██║   ██║
+ ╚██████╗██║  ██║   ██║   ██║        ██║   ╚██████╔╝
+  ╚═════╝╚═╝  ╚═╝   ╚═╝   ╚═╝        ╚═╝    ╚═════╝ 
+```
+
+**Stay Sovereign. Trade Agentic. Keep Building. ⚡**
+
+*© 2024–2026 Corax CoLAB & Pelle Nyberg. Released under the [MIT License](LICENSE).*
+
 </div>

@@ -156,7 +156,15 @@ export default function App() {
             <div style={{width: '20px', height: '20px', background: '#10b981', borderRadius: '50%', boxShadow: '0 0 10px #10b981'}}></div>
             <h3 className="glitch" data-text="SYSTEM AUTHENTICATION" style={{ margin: 0, textTransform: "uppercase", letterSpacing: "2px", color: "#fff" }}>SYSTEM AUTHENTICATION</h3>
           </div>
-          <p className="small-muted" style={{textAlign: 'center', fontFamily: 'monospace'}}><a href="https://coraxcolab.com" target="_blank" rel="noopener noreferrer" style={{color: 'inherit', textDecoration: 'none'}}>Corax CoLAB</a> | <a href="https://pellenybe.github.io" target="_blank" rel="noopener noreferrer" style={{color: 'inherit', textDecoration: 'none'}}>Pelle Nyberg</a> (<a href="https://github.com/PelleNybe" target="_blank" rel="noopener noreferrer" style={{color: 'inherit', textDecoration: 'none'}}>GitHub</a>) | <a href="https://cryptop.coraxcolab.com" target="_blank" rel="noopener noreferrer" style={{color: 'inherit', textDecoration: 'none'}}>Crypto P's Crypto Circus</a></p>
+          <p className="small-muted" style={{textAlign: 'center', fontFamily: 'monospace', fontSize: '11px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
+            <a href="https://coraxcolab.com" target="_blank" rel="noopener noreferrer" style={{color: '#38bdf8', textDecoration: 'none'}}>Corax CoLAB</a>
+            <span style={{color: '#475569'}}>|</span>
+            <a href="https://github.com/PelleNybe" target="_blank" rel="noopener noreferrer" style={{color: '#10b981', textDecoration: 'none'}}>Pelle</a>
+            <span style={{color: '#475569'}}>|</span>
+            <a href="https://buymeacoffee.com/pellenybe" target="_blank" rel="noopener noreferrer" style={{color: '#fbbf24', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px'}}>
+              <span>☕</span> <span>Sponsor</span>
+            </a>
+          </p>
           <label htmlFor="accessKeyInput" className="sr-only" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', borderWidth: 0 }}>Enter Access Key</label>
           <input
             id="accessKeyInput"
@@ -322,6 +330,69 @@ export default function App() {
 
       </React.Suspense>
       </div>
+
+      {/* Cyberpunk Footer with subtle credits & sponsor link */}
+      <footer style={{
+        position: 'relative',
+        zIndex: 10,
+        padding: '24px 20px',
+        borderTop: '1px solid rgba(16, 185, 129, 0.15)',
+        background: 'rgba(2, 2, 5, 0.9)',
+        backdropFilter: 'blur(10px)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: '16px',
+        flexWrap: 'wrap',
+        fontFamily: 'monospace',
+        fontSize: '12px',
+        color: '#64748b'
+      }}>
+        <span>
+          ⚡ Developed by{' '}
+          <a
+            href="https://github.com/PelleNybe"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: '#10b981', textDecoration: 'none', fontWeight: 'bold' }}
+          >
+            Pelle Nyberg
+          </a>
+        </span>
+        <span style={{ color: '#334155' }}>|</span>
+        <span>
+          Produced by{' '}
+          <a
+            href="https://coraxcolab.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: '#38bdf8', textDecoration: 'none', fontWeight: 'bold' }}
+          >
+            Corax CoLAB
+          </a>
+        </span>
+        <span style={{ color: '#334155' }}>|</span>
+        <a
+          href="https://buymeacoffee.com/pellenybe"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            color: '#fbbf24',
+            textDecoration: 'none',
+            background: 'rgba(251, 191, 36, 0.08)',
+            border: '1px solid rgba(251, 191, 36, 0.25)',
+            padding: '4px 10px',
+            borderRadius: '4px',
+            transition: 'all 0.2s ease'
+          }}
+        >
+          <span>☕</span>
+          <span style={{ fontWeight: 'bold' }}>Sponsor on Buy Me a Coffee</span>
+        </a>
+      </footer>
     </div>
   )
 }
