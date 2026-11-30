@@ -6,7 +6,7 @@ web3>=8.0.0
 pandas>=3.1.0
 pandas-ta>=0.4.70
 scipy
-numpy>=2.2.0
+numpy>=2.5.5
 pycoingecko>=1.0.0
 uvicorn[standard]>=0.54.0
 python-dotenv>=1.2.0
