@@ -21,7 +21,7 @@ jobs:
       - name: Compile-check Python modules
         run: python -m py_compile *.py vendor/headlinearena/ha.py
       - name: Run pytest
-        run: pytest tests/ -q
+        run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -p pytest_asyncio.plugin tests/ -q
 
   backend-tests:
     runs-on: ubuntu-latest
