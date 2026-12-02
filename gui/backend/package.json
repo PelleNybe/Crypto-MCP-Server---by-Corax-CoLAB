@@ -4,7 +4,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "DASHBOARD_PASSWORD=test_password jest"
+    "test": "DASHBOARD_PASSWORD=test_password jest --runInBand"
   },
   "dependencies": {
     "axios": "^1.17.0",
@@ -22,5 +22,8 @@
     "@types/compression": "^1.8.1",
     "jest": "^29.7.0",
     "supertest": "^7.3.0"
+  },
+  "overrides": {
+    "tar": "^8.1.0"
   }
 }

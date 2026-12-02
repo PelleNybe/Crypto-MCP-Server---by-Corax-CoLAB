@@ -1,5 +1,19 @@
 const request = require('supertest');
-const { app, db } = require('../server');
+const { app, server, db } = require('../server');
+
+beforeAll((done) => {
+  setTimeout(done, 250);
+});
+
+afterAll((done) => {
+  db.close(() => {
+    if (server && server.listening) {
+      server.close(done);
+    } else {
+      done();
+    }
+  });
+});
 
 describe('Security limits', () => {
   it('should reject large arrays in POST /api/strategies', async () => {

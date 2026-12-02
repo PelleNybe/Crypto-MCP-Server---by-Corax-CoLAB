@@ -112,10 +112,13 @@ export default function RiskRadarPanel() {
                     }
                 }
 
-                if (defcon !== newDefcon) {
-                    setDefcon(newDefcon);
-                    addLog(statusMsg);
-                }
+                setDefcon(prevDefcon => {
+                    if (prevDefcon !== newDefcon) {
+                        addLog(statusMsg);
+                        return newDefcon;
+                    }
+                    return prevDefcon;
+                });
             }
         } catch (taErr) {
             console.warn("Could not fetch TA data for risk assessment", taErr);
