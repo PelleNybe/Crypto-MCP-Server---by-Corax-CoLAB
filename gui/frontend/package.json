@@ -11,7 +11,7 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@eslint/config-array": "^0.17.1",
+    "@eslint/config-array": "^0.23.7",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "eslint-config-prettier": "^10.1.8",
