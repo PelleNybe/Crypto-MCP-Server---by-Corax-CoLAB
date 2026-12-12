@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@eslint/config-array": "^0.17.1",
-    "@react-three/drei": "^9.122.0",
+    "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^8.18.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
