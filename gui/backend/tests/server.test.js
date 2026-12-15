@@ -176,3 +176,41 @@ describe('Remaining Features Coverage', () => {
     expect(typeof res.body.available).toBe('boolean');
   });
 });
+
+describe('Auth Session Flow', () => {
+  test('POST /api/auth/login rejects invalid password', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ password: 'wrong_password' });
+    expect(res.statusCode).toBe(401);
+    expect(res.body.ok).toBe(false);
+  });
+
+  test('POST /api/auth/login issues session token and /api/auth/logout revokes it', async () => {
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ password: process.env.DASHBOARD_PASSWORD });
+    expect(loginRes.statusCode).toBe(200);
+    expect(loginRes.body.ok).toBe(true);
+    expect(typeof loginRes.body.token).toBe('string');
+    expect(loginRes.body.token.length).toBeGreaterThan(0);
+    expect(loginRes.body.token).not.toBe(process.env.DASHBOARD_PASSWORD);
+
+    const token = loginRes.body.token;
+    const authedRes = await request(app)
+      .get('/api/strategies')
+      .set('Authorization', `Bearer ${token}`);
+    expect(authedRes.statusCode).toBe(200);
+
+    const logoutRes = await request(app)
+      .post('/api/auth/logout')
+      .set('Authorization', `Bearer ${token}`);
+    expect(logoutRes.statusCode).toBe(200);
+    expect(logoutRes.body.ok).toBe(true);
+
+    const revokedRes = await request(app)
+      .get('/api/strategies')
+      .set('Authorization', `Bearer ${token}`);
+    expect(revokedRes.statusCode).toBe(403);
+  });
+});

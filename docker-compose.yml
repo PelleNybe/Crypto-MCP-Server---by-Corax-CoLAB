@@ -206,8 +206,8 @@ services:
     command: ["python", "bot_bridge.py", "--watch", "--interval", "60", "--sync-freqtrade-whitelist"]
     environment:
       - MCP_TA=${MCP_TA:-http://mcp_ta:7003/mcp}
-      - MCP_ONCHAIN=${MCP_ONCHAIN:-http://mcp_onchain:7005/mcp}
-      - MCP_NOTIFIER=${MCP_NOTIFIER:-http://mcp_notifier:7007/mcp}
+      - MCP_ONCHAIN=${MCP_ONCHAIN:-http://mcp_onchain:7002/mcp}
+      - MCP_NOTIFIER=${MCP_NOTIFIER:-http://mcp_notifier:7005/mcp}
       - MCP_FREQTRADE=${MCP_FREQTRADE:-http://mcp_freqtrade:7011/mcp}
       - MCP_OCTOBOT=${MCP_OCTOBOT:-http://mcp_octobot:7012/mcp}
       - MCP_NEWS=${MCP_NEWS:-http://mcp_news:7017/mcp}

@@ -64,7 +64,7 @@ cd "$FRONTEND_DIR"
 if [ ! -f "package.json" ]; then
   echo "Warning: package.json missing in frontend. Skipping npm install and build."
 else
-  npm install --legacy-peer-deps
+  npm install
   echo "==> Building frontend for production..."
   npm run build
 fi

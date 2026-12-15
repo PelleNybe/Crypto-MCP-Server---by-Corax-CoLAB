@@ -2,6 +2,7 @@ import { io } from 'socket.io-client';
 import { getAuthToken } from './auth';
 
 const socket = io('/', {
+  autoConnect: false,
   reconnection: true,
   reconnectionDelay: 1000,
   randomizationFactor: 0.5,
