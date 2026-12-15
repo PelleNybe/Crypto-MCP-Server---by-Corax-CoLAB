@@ -33,9 +33,9 @@ updates:
           - "playwright"
           - "@playwright/*"
     ignore:
-      # Blocked by @typescript-eslint/parser & @typescript-eslint/eslint-plugin peerDep (<6.1.0)
+      # TypeScript 6.x fails frontend checks and 7.x is blocked by @typescript-eslint (<6.1.0)
       - dependency-name: "typescript"
-        versions: [">=7.0.0"]
+        versions: [">=6.0.0"]
 
   # Maintain dependencies for Python MCP servers and Orchestrator
   - package-ecosystem: "pip"
@@ -50,9 +50,9 @@ updates:
     schedule:
       interval: "monthly"
     ignore:
-      # Keep aligned with CI Python 3.12 and native wheel stability
+      # Keep aligned with CI Python 3.12 (pandas-ta/numba conflicts with pandas on Python >=3.14)
       - dependency-name: "python"
-        versions: [">=3.15"]
+        versions: [">=3.13"]
 
   - package-ecosystem: "docker"
     directory: "/gui/backend"
