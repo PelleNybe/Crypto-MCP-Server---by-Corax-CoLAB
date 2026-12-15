@@ -37,7 +37,7 @@ const GlobalWeatherSystem = React.lazy(() => import('./components/features/Globa
 const BotFleetPanel = React.lazy(() => import('./components/features/BotFleetPanel'))
 
 import { TiltWrapper } from './components/TiltWrapper'
-import { setAuthToken } from './auth'
+import { setAuthToken, clearAuthToken } from './auth'
 import NeonToasts from './components/NeonToasts'
 
 const MatrixRain = React.memo(() => {
@@ -105,6 +105,7 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
   const [socketConnected, setSocketConnected] = useState(false)
   const [activeTab, setActiveTab] = useState('dashboard') // dashboard, analytics, system
   const [sentiment, setSentiment] = useState<'bull' | 'bear' | 'neutral'>('neutral')
@@ -127,24 +128,48 @@ export default function App() {
   useEffect(() => {
     const handleConnect = () => setSocketConnected(true)
     const handleDisconnect = () => setSocketConnected(false)
+    const handleAuthError = () => {
+      clearAuthToken();
+      socket.disconnect();
+      setIsAuthenticated(false);
+      setAuthError('Session expired or unauthorized. Please sign in again.');
+    };
     socket.on('connect', handleConnect)
     socket.on('disconnect', handleDisconnect)
+    window.addEventListener('auth_error', handleAuthError)
     if(socket.connected) { setTimeout(() => setSocketConnected(true), 0) }
     return () => {
       socket.off('connect', handleConnect)
       socket.off('disconnect', handleDisconnect)
+      window.removeEventListener('auth_error', handleAuthError)
     }
   }, [])
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
-    // Simulate slight delay for feedback
-    setTimeout(() => {
-      setAuthToken(password);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok || !data?.token) {
+        setAuthError(data?.error || 'Invalid Access Key');
+        return;
+      }
+      setAuthToken(data.token);
+      setPassword('');
+      socket.auth = { token: data.token };
+      socket.connect();
       setIsAuthenticated(true);
+    } catch {
+      setAuthError('Unable to reach authentication service');
+    } finally {
       setIsLoggingIn(false);
-    }, 500);
+    }
   };
 
   if (!isAuthenticated) {
@@ -178,6 +203,11 @@ export default function App() {
             onBlur={(e) => e.target.style.border = '1px solid #334155'}
             disabled={isLoggingIn}
           />
+          {authError && (
+            <div role="alert" style={{ color: '#f87171', fontFamily: 'monospace', fontSize: '12px', textAlign: 'center' }}>
+              {authError}
+            </div>
+          )}
           <button
             aria-label="Submit Authentication"
             type="submit"

@@ -1,5 +1,10 @@
-from playwright.sync_api import sync_playwright
 import pytest
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    pytest.skip('playwright not installed', allow_module_level=True)
+
 import urllib.request
 try:
     urllib.request.urlopen('http://localhost:5173', timeout=1)

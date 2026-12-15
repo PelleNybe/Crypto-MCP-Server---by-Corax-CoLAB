@@ -1,13 +1,15 @@
-export const getAuthToken = () => {
-    return sessionStorage.getItem('auth_token');
+let sessionToken: string | null = null;
+
+export const getAuthToken = (): string | null => {
+    return sessionToken;
 };
 
-export const setAuthToken = (token: string) => {
-    sessionStorage.setItem('auth_token', token);
+export const setAuthToken = (token: string): void => {
+    sessionToken = token;
 };
 
-export const clearAuthToken = () => {
-    sessionStorage.removeItem('auth_token');
+export const clearAuthToken = (): void => {
+    sessionToken = null;
 };
 
 export const authenticatedFetch = async (url: string, options: RequestInit = {}) => {

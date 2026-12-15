@@ -34,6 +34,45 @@ if (!DASHBOARD_PASSWORD) {
   console.error('=============================================================\n');
   process.exit(1);
 }
+
+// Derive an in-memory scrypt key for password verification and manage ephemeral session tokens
+const PASSWORD_SALT = crypto.randomBytes(16);
+const PASSWORD_KEY = crypto.scryptSync(DASHBOARD_PASSWORD, PASSWORD_SALT, 64);
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_ACTIVE_SESSIONS = 1000;
+const activeSessions = new Map();
+
+function verifyPassword(candidate) {
+  if (typeof candidate !== 'string' || !candidate) return false;
+  const candidateKey = crypto.scryptSync(candidate, PASSWORD_SALT, 64);
+  return crypto.timingSafeEqual(candidateKey, PASSWORD_KEY);
+}
+
+function createSessionToken() {
+  const now = Date.now();
+  for (const [tok, exp] of activeSessions.entries()) {
+    if (exp <= now) activeSessions.delete(tok);
+  }
+  if (activeSessions.size >= MAX_ACTIVE_SESSIONS) {
+    const oldestKey = activeSessions.keys().next().value;
+    if (oldestKey) activeSessions.delete(oldestKey);
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  activeSessions.set(token, now + SESSION_TTL_MS);
+  return token;
+}
+
+function isValidAuthToken(token) {
+  if (typeof token !== 'string' || !token) return false;
+  const exp = activeSessions.get(token);
+  if (exp) {
+    if (exp > Date.now()) return true;
+    activeSessions.delete(token);
+  }
+  // Backwards-compatible fallback for internal MCP services & API clients using DASHBOARD_PASSWORD
+  return verifyPassword(token);
+}
+
 const app = express();
 app.use(helmet({
   contentSecurityPolicy: {
@@ -93,6 +132,16 @@ app.use(cors(corsOptions));
 // Optimization: Strict limit of 10kb on body parser to prevent large JSON payload DoS
 app.use(bodyParser.json({ limit: '10kb' }));
 
+// Public auth login route issuing ephemeral session tokens
+app.post('/api/auth/login', sensitiveLimiter, (req, res) => {
+  const { password } = req.body || {};
+  if (!verifyPassword(password)) {
+    return res.status(401).json({ ok: false, error: 'Invalid credentials' });
+  }
+  const token = createSessionToken();
+  return res.json({ ok: true, token });
+});
+
 // Basic auth middleware for all /api routes
 app.use('/api', (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -100,16 +149,19 @@ app.use('/api', (req, res, next) => {
   const token = authHeader.split(' ')[1];
   if (!token) return res.status(403).json({ ok: false, error: 'Forbidden' });
 
-  try {
-    const tokenHash = crypto.createHash('sha256').update(token).digest();
-    const passHash = crypto.createHash('sha256').update(DASHBOARD_PASSWORD).digest();
-    if (!crypto.timingSafeEqual(tokenHash, passHash)) {
-      return res.status(403).json({ ok: false, error: 'Forbidden' });
-    }
-  } catch (e) {
+  if (!isValidAuthToken(token)) {
     return res.status(403).json({ ok: false, error: 'Forbidden' });
   }
   next();
+});
+
+app.post('/api/auth/logout', sensitiveLimiter, (req, res) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.split(' ')[1];
+  if (token) {
+    activeSessions.delete(token);
+  }
+  return res.json({ ok: true });
 });
 const path = require('path');
 
@@ -679,16 +731,10 @@ io.use((socket, next) => {
   if (!token) {
     return next(new Error("Authentication error"));
   }
-  try {
-    const tokenHash = crypto.createHash("sha256").update(token).digest();
-    const passHash = crypto.createHash("sha256").update(DASHBOARD_PASSWORD).digest();
-    if (!crypto.timingSafeEqual(tokenHash, passHash)) {
-      return next(new Error("Authentication error"));
-    }
-    next();
-  } catch (e) {
-    next(new Error("Authentication error"));
+  if (!isValidAuthToken(token)) {
+    return next(new Error("Authentication error"));
   }
+  next();
 });
 
 // Helper to call and emit

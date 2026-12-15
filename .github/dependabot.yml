@@ -1,12 +1,5 @@
 version: 2
 updates:
-  # Maintain root npm dependencies
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-
   # Maintain dependencies for backend
   - package-ecosystem: "npm"
     directory: "/gui/backend"
@@ -20,6 +13,29 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    groups:
+      react-three:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react*"
+          - "@react-three/*"
+          - "three"
+          - "@types/three"
+      eslint:
+        patterns:
+          - "eslint*"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+          - "globals"
+      playwright:
+        patterns:
+          - "playwright"
+          - "@playwright/*"
+    ignore:
+      # Blocked by @typescript-eslint/parser & @typescript-eslint/eslint-plugin peerDep (<6.1.0)
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
 
   # Maintain dependencies for Python MCP servers and Orchestrator
   - package-ecosystem: "pip"
@@ -33,6 +49,10 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    ignore:
+      # Keep aligned with CI Python 3.12 and native wheel stability
+      - dependency-name: "python"
+        versions: [">=3.15"]
 
   - package-ecosystem: "docker"
     directory: "/gui/backend"
