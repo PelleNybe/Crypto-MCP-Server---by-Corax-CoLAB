@@ -13,7 +13,7 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "lucide-react": "^1.89.0",
+    "lucide-react": "^1.93.0",
     "plotly.js-basic-dist": "^4.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
