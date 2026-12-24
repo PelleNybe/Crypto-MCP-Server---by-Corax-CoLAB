@@ -23,7 +23,7 @@ const bodyParser = require('body-parser');
 
 const crypto = require('crypto');
 const fs = require('fs');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 
 let DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD;
 if (!DASHBOARD_PASSWORD) {

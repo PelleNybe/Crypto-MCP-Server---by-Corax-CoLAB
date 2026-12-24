@@ -29,7 +29,7 @@ Save.
 
 
 
-5. Repeat for other MCPs (coingecko, portfolio, freqtrade) with their ports.
+5. Repeat for other MCPs (coingecko, portfolio, freqtrade, octobot, hummingbot, superalgos, llm, news, headlinearena) with their ports.
 
 
 
@@ -46,6 +46,8 @@ Example endpoints to add
 *   `http://127.0.0.1:7013/mcp` — **hummingbot MCP** (Hummingbot integration)
 *   `http://127.0.0.1:7014/mcp` — **superalgos MCP** (Superalgos integration)
 *   `http://127.0.0.1:7015/mcp` — **llm MCP** (Open Source AI functionality)
+*   `http://127.0.0.1:7017/mcp` — **news MCP** (CryptoPanic news feed & sentiment)
+*   `http://127.0.0.1:7018/mcp` — **headlinearena MCP** (Agentic prediction markets)
 
 Test MCP from the Pi (curl examples)
 

@@ -16,8 +16,8 @@ sudo apt update
 sudo apt install -y curl build-essential ca-certificates git jq sqlite3
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "==> Node.js not found. Installing Node.js 20.x..."
-  curl -sL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+  echo "==> Node.js not found. Installing Node.js 26.x..."
+  curl -sL https://deb.nodesource.com/setup_26.x | sudo -E bash -
   sudo apt install -y nodejs
 else
   echo "==> Node.js is already installed. Version: $(node -v)"

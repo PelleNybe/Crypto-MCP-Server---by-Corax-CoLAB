@@ -4,8 +4,8 @@
 
 ### *Autonomous AI Hedge Fund Orchestrator, Multi-MCP Ecosystem & 3D Holographic Visualizer*
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![Node.js 20+](https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-FastMCP_Standard-8A2BE2?style=for-the-badge&logo=anthropic&logoColor=white)](https://modelcontextprotocol.io/)
 [![Docker Ready](https://img.shields.io/badge/Docker-Compose_Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -273,9 +273,9 @@ score = get_octobot_eval_score("BTC/USDT") # Returns score between -1.0 and 1.0
 ## 🔒 Security & Defense-in-Depth
 
 - 🛡️ **Air-Gapped Telemetry**: All operations run strictly on local ports without external analytics or tracking.
-- ⏱️ **Timing-Attack Resistance**: Backend password validation uses constant-time `crypto.timingSafeEqual`.
-- 🔐 **Anti-SSRF & Input Sanitation**: Strict parameter typing, length validation, and origin-bound CORS policies.
-- 🚦 **Fail-Safe Whitelists**: The execution engine enforces strict pair whitelists and hard transaction limits (`MAX_TRADE_USD`).
+- 🔑 **Session Authentication & Scrypt Verification**: Backend verifies `DASHBOARD_PASSWORD` via `crypto.scryptSync` + constant-time `crypto.timingSafeEqual`, issues ephemeral Bearer tokens via `POST /api/auth/login` (revoked via `POST /api/auth/logout`), and keeps frontend session tokens strictly in memory.
+- 🔐 **Headers, Rate Limiting & Anti-SSRF**: Enforces `helmet` CSP/security headers, `express-rate-limit` throttling, origin-bound CORS policies (`ALLOWED_ORIGINS`), and strict RPC/input validation.
+- 🚦 **Fail-Safe Whitelists**: The execution engine enforces strict pair whitelists (`ALLOWED_PAIRS`) and hard transaction limits (`MAX_TRADE_USD`).
 
 ---
 

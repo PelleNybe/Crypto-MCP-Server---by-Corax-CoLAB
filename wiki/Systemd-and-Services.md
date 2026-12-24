@@ -5,8 +5,10 @@ The Crypto MCP Server includes multiple systemd services for both the backend pr
 ## Available Systemd Services
 
 *   `crypto-mcp-gui.service` — Runs the Node.js Express backend proxy and serves the React dashboard.
+*   `bot_bridge.service` — Runs the universal AI signal & risk guardrail bridge (`bot_bridge.py`).
+*   `corax_orchestrator.service` — Runs the autonomous OODA trading orchestrator (`autonomous_orchestrator.py`).
 *   `ccxt_mcp.service` — Exchange trading & market data integration.
-*   `coingecko_mcp.service` — Live crypto market data & news fetching.
+*   `coingecko_mcp.service` — Live crypto market data & trending assets.
 *   `freqtrade_mcp.service` — Freqtrade bot integration.
 *   `notifier_mcp.service` — Alerts and notifications.
 *   `onchain_mcp.service` — On-chain data fetching via Web3.

@@ -4,8 +4,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-blue.svg?cacheSeconds=2592000" />
-  <img src="https://img.shields.io/badge/python->=3.10-blue.svg" />
-  <img src="https://img.shields.io/badge/node->=20.x-green.svg" />
+  <img src="https://img.shields.io/badge/python->=3.12-blue.svg" />
+  <img src="https://img.shields.io/badge/node->=22.x-green.svg" />
   <img src="https://img.shields.io/badge/React-Vite-61dafb.svg" />
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" />
 </p>
@@ -165,11 +165,11 @@ If you prefer to do everything yourself:
 sudo apt update
 sudo apt install -y curl build-essential ca-certificates git
 
-2. Install Node.js (if needed):
+2. Install Node.js (if needed, Node 26 LTS recommended; Node 22+ required):
 
 
 
-curl -sL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -sL https://deb.nodesource.com/setup_26.x | sudo -E bash -
 sudo apt install -y nodejs
 node -v
 
@@ -251,7 +251,7 @@ Save.
 
 
 
-5. Repeat for other MCPs (coingecko, portfolio, freqtrade, octobot, hummingbot, superalgos, llm) with their ports.
+5. Repeat for other MCPs (coingecko, portfolio, freqtrade, octobot, hummingbot, superalgos, llm, news, headlinearena) with their ports.
 
 
 
@@ -268,6 +268,8 @@ Example endpoints to add
 *   `http://127.0.0.1:7013/mcp` — **hummingbot MCP** (Hummingbot integration)
 *   `http://127.0.0.1:7014/mcp` — **superalgos MCP** (Superalgos integration)
 *   `http://127.0.0.1:7015/mcp` — **llm MCP** (Open Source AI functionality)
+*   `http://127.0.0.1:7017/mcp` — **news MCP** (CryptoPanic news feed & sentiment)
+*   `http://127.0.0.1:7018/mcp` — **headlinearena MCP** (Agentic prediction markets)
 
 Test MCP from the Pi (curl examples)
 

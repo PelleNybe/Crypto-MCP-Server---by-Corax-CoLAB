@@ -33,9 +33,9 @@ updates:
           - "playwright"
           - "@playwright/*"
     ignore:
-      # TypeScript 6.x fails frontend checks and 7.x is blocked by @typescript-eslint (<6.1.0)
+      # Blocked by @typescript-eslint/parser & @typescript-eslint/eslint-plugin peerDep (<6.1.0)
       - dependency-name: "typescript"
-        versions: [">=6.0.0"]
+        versions: [">=7.0.0"]
 
   # Maintain dependencies for Python MCP servers and Orchestrator
   - package-ecosystem: "pip"
@@ -43,6 +43,13 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # python-telegram-bot 22.8 requires httpx <0.29.0
+      - dependency-name: "httpx"
+        versions: [">=0.29.0"]
+      # pandas-ta / numba 0.61.2 requires numpy <2.3.0
+      - dependency-name: "numpy"
+        versions: [">=2.3.0"]
 
   # Maintain Docker base images
   - package-ecosystem: "docker"

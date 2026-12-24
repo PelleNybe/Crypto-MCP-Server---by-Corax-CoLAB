@@ -9,11 +9,11 @@ If you prefer to do everything yourself:
 sudo apt update
 sudo apt install -y curl build-essential ca-certificates git
 
-2. Install Node.js (if needed):
+2. Install Node.js (if needed, Node 26 LTS recommended; Node 22+ required):
 
 
 
-curl -sL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -sL https://deb.nodesource.com/setup_26.x | sudo -E bash -
 sudo apt install -y nodejs
 node -v
 
@@ -25,7 +25,7 @@ cd /home/pelle/cryptomcpserver/gui/backend
 # place server.js and package.json here, then:
 npm install
 cp .env.example .env
-# edit .env if needed
+# edit .env and set DASHBOARD_PASSWORD (required) plus any MCP_* URLs
 
 4. Frontend (dev):
 
