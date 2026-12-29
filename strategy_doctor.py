@@ -36,7 +36,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("strategy_doctor")
 
-MCP_LLM_URL = os.getenv("MCP_LLM", "http://127.0.0.1:7009/mcp")
+MCP_LLM_URL = os.getenv("MCP_LLM", "http://127.0.0.1:7015/mcp")
 
 
 def diagnose_performance(perf_summary: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -124,7 +124,12 @@ async def run_doctor(
                 "Review this trading bot performance summary and give 3 concise tactical improvements:\n"
                 + json.dumps({"freqtrade": diagnosis, "octobot": octo_profits}, indent=2)
             )
-            llm_review = await call_mcp_tool(client, MCP_LLM_URL, "ask_llm", {"prompt": prompt})
+            llm_review = await call_mcp_tool(
+                client,
+                MCP_LLM_URL,
+                "generate_text",
+                {"prompt": prompt, "temperature": 0.2},
+            )
 
         report = {
             "diagnosis": diagnosis,

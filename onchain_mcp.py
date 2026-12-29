@@ -107,6 +107,11 @@ def _get_web3(rpc_url: Optional[str] = None) -> Web3:
 
 
 @mcp.tool()
+def ping() -> str:
+    return "onchain_mcp alive — Crypto MCP Server (Corax CoLAB)"
+
+
+@mcp.tool()
 def gas_price(rpc_url: Optional[str] = None) -> dict:
     try:
         w3 = _get_web3(rpc_url)

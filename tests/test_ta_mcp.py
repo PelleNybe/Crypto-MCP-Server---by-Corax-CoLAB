@@ -130,3 +130,89 @@ def test_monte_carlo_simulation_error_handling(mock_fetch_ohlcv):
 
     assert "error" in res
     assert "API error" in res["error"]
+
+
+def test_ping():
+    assert "ta_mcp alive" in ta_mcp.ping()
+
+
+@patch("ta_mcp._fetch_ohlcv")
+def test_compute_quant_risk_metrics_success(mock_fetch_ohlcv):
+    rng = np.random.default_rng(42)
+    dates = pd.date_range("2025-01-01", periods=120, freq="h")
+    returns = rng.normal(0.0005, 0.01, size=120)
+    close = 100.0 * np.exp(np.cumsum(returns))
+    df = pd.DataFrame(
+        {
+            "open": close * 0.998,
+            "high": close * 1.008,
+            "low": close * 0.992,
+            "close": close,
+            "volume": rng.uniform(100, 500, size=120),
+        },
+        index=dates,
+    )
+    mock_fetch_ohlcv.return_value = df
+
+    res = ta_mcp.compute_quant_risk_metrics("binance", "BTC/USDT", "1h", 120, 0.95)
+    assert "error" not in res
+    assert res["observations"] == 120
+    assert res["annualized_volatility"] > 0
+    assert res["max_drawdown_pct"] <= 0
+    assert res["historical_var_pct"] >= 0
+    assert res["cvar_expected_shortfall_pct"] >= res["historical_var_pct"] - 1e-6
+    assert res["var_99_pct"] >= res["historical_var_pct"] - 1e-6
+    assert res["atr_14"] is not None and res["atr_14"] > 0
+    assert res["vwap"] is not None and res["vwap"] > 0
+    assert res["regime"] in (
+        "trending_bull",
+        "trending_bear",
+        "high_vol_stress",
+        "mean_reverting",
+    )
+
+
+@patch("ta_mcp._fetch_ohlcv")
+def test_compute_quant_risk_metrics_validation(mock_fetch_ohlcv):
+    assert "error" in ta_mcp.compute_quant_risk_metrics(
+        "binance", "BTC/USDT", confidence=1.0
+    )
+    mock_fetch_ohlcv.return_value = pd.DataFrame(
+        {"close": np.linspace(100, 105, 10)}
+    )
+    assert "error" in ta_mcp.compute_quant_risk_metrics("binance", "BTC/USDT")
+
+
+def test_calculate_position_size_long_kelly_and_cap():
+    res = ta_mcp.calculate_position_size(
+        account_balance_usd=10000.0,
+        risk_per_trade_pct=1.0,
+        entry_price=100.0,
+        stop_loss_price=95.0,
+        win_rate=0.55,
+        reward_risk_ratio=2.0,
+    )
+    assert res["side"] == "long"
+    assert res["risk_usd"] == 100.0
+    assert res["recommended_units"] == 20.0
+    assert res["notional_usd"] == 2000.0
+    assert res["capped"] is False
+    assert res["take_profit_targets"]["2R"] == 110.0
+    assert res["full_kelly_pct"] > 0
+    assert res["half_kelly_pct"] == pytest.approx(res["full_kelly_pct"] / 2.0, abs=1e-3)
+
+    capped = ta_mcp.calculate_position_size(
+        account_balance_usd=10000.0,
+        risk_per_trade_pct=2.0,
+        entry_price=100.0,
+        stop_loss_price=105.0,
+        max_position_usd=1000.0,
+    )
+    assert capped["side"] == "short"
+    assert capped["capped"] is True
+    assert capped["notional_usd"] == 1000.0
+    assert capped["recommended_units"] == 10.0
+    assert capped["take_profit_targets"]["2R"] == 90.0
+
+    assert "error" in ta_mcp.calculate_position_size(1000, 1, 100, 100)
+    assert "error" in ta_mcp.calculate_position_size(-100, 1, 100, 95)

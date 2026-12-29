@@ -64,6 +64,11 @@ def _run(cmd_func, _augment=None, **field_values):
         return {"text": out}
 
 @mcp.tool()
+def ping() -> str:
+    return "ha_mcp alive — Crypto MCP Server (Corax CoLAB)"
+
+
+@mcp.tool()
 def ha_update_check() -> dict:
     """Check for an available HeadlineArena plugin update."""
     return _run(ha.cmd_update_check, _agent_id=None)

@@ -136,9 +136,9 @@ The platform exposes **13 specialized MCP servers** listening on dedicated local
 
 | MCP Server | Focus & Responsibilities | Port | Protocol |
 | :--- | :--- | :---: | :---: |
-| 💱 **`ccxt_mcp`** | Multi-exchange order routing, live OHLCV, books, and execution. | `7001` | FastMCP |
+| 💱 **`ccxt_mcp`** | Multi-exchange order routing, OHLCV, L2 slippage analysis (`analyze_execution_impact`), and execution. | `7001` | FastMCP |
 | ⛓️ **`onchain_mcp`** | EVM telemetry, gas fees, ERC20 balances, and DEX quotes. | `7002` | FastMCP |
-| 📊 **`ta_mcp`** | RSI, MACD, Bollinger Bands, ATR, Monte Carlo simulations. | `7003` | FastMCP |
+| 📊 **`ta_mcp`** | RSI, MACD, Bollinger Bands, ATR, VaR/CVaR/Sharpe/Sortino risk metrics, Kelly position sizing & Monte Carlo. | `7003` | FastMCP |
 | 💼 **`portfolio_mcp`** | Multi-account balance aggregation and unified net worth tracking. | `7004` | FastMCP |
 | 🔔 **`notifier_mcp`** | Telegram bot dispatch, Discord webhooks, and push alerts. | `7005` | FastMCP |
 | 🦎 **`coingecko_mcp`** | Global market cap, top coin rankings, and macro price feeds. | `7010` | FastMCP |
@@ -274,8 +274,11 @@ score = get_octobot_eval_score("BTC/USDT") # Returns score between -1.0 and 1.0
 
 - 🛡️ **Air-Gapped Telemetry**: All operations run strictly on local ports without external analytics or tracking.
 - 🔑 **Session Authentication & Scrypt Verification**: Backend verifies `DASHBOARD_PASSWORD` via `crypto.scryptSync` + constant-time `crypto.timingSafeEqual`, issues ephemeral Bearer tokens via `POST /api/auth/login` (revoked via `POST /api/auth/logout`), and keeps frontend session tokens strictly in memory.
+- 🚨 **Enterprise Risk Engine & Global Kill Switch**: SQLite-persisted `risk_config` enforces `max_order_usd`, `max_daily_usd`, `allowed_pairs`, `blocked_symbols`, atomic HITL Approve/Reject locks (`409` double-approval protection), and an instant Kill Switch (`423 Locked`) capable of halting connected Freqtrade & OctoBot instances.
+- 📜 **Immutable Audit Trail & Compliance Exports**: Every auth, risk, strategy, and order event is logged with `X-Request-Id` correlation in `audit_logs`, with formula-injection-safe CSV & JSON exports (`/api/orders/export`).
+- 📊 **Production Observability & Resilience**: Per-MCP circuit breakers, bounded TTL caches, `/healthz` & `/readyz` probes, full 13-node mesh health (`/api/system/health`), Prometheus metrics (`/api/metrics?format=prometheus`), graceful shutdown, non-root Docker images, and Nginx TLS/WS reverse proxy.
 - 🔐 **Headers, Rate Limiting & Anti-SSRF**: Enforces `helmet` CSP/security headers, `express-rate-limit` throttling, origin-bound CORS policies (`ALLOWED_ORIGINS`), and strict RPC/input validation.
-- 🚦 **Fail-Safe Whitelists**: The execution engine enforces strict pair whitelists (`ALLOWED_PAIRS`) and hard transaction limits (`MAX_TRADE_USD`).
+- 🚦 **Fail-Safe Whitelists**: The execution engine enforces strict pair whitelists (`ALLOWED_PAIRS`) and hard transaction limits (`MAX_TRADE_USD`, `MAX_DAILY_USD`).
 
 ---
 

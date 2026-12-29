@@ -214,3 +214,157 @@ describe('Auth Session Flow', () => {
     expect(revokedRes.statusCode).toBe(403);
   });
 });
+
+describe('Enterprise Control Plane', () => {
+  const authHeader = () => `Bearer ${process.env.DASHBOARD_PASSWORD}`;
+
+  test('GET /healthz and /readyz return healthy status without auth', async () => {
+    const live = await request(app).get('/healthz');
+    expect(live.statusCode).toBe(200);
+    expect(live.body.ok).toBe(true);
+    expect(live.body.status).toBe('alive');
+    expect(typeof live.headers['x-request-id']).toBe('string');
+
+    const ready = await request(app).get('/readyz');
+    expect(ready.statusCode).toBe(200);
+    expect(ready.body.ok).toBe(true);
+    expect(ready.body.db).toBe('ok');
+  });
+
+  test('GET /api/system/health reports all 13 MCP nodes and backend telemetry', async () => {
+    const res = await request(app)
+      .get('/api/system/health')
+      .set('Authorization', authHeader());
+    expect(res.statusCode).toBe(200);
+    expect(res.body.ok).toBe(true);
+    expect(Array.isArray(res.body.nodes)).toBe(true);
+    expect(res.body.nodes.length).toBe(13);
+    expect(res.body.summary.totalNodes).toBe(13);
+    expect(typeof res.body.backend.memoryRssMb).toBe('number');
+  });
+
+  test('GET /api/metrics supports JSON and Prometheus formats', async () => {
+    const jsonRes = await request(app)
+      .get('/api/metrics')
+      .set('Authorization', authHeader());
+    expect(jsonRes.statusCode).toBe(200);
+    expect(jsonRes.body.ok).toBe(true);
+    expect(typeof jsonRes.body.data.totalRequests).toBe('number');
+
+    const promRes = await request(app)
+      .get('/api/metrics?format=prometheus')
+      .set('Authorization', authHeader());
+    expect(promRes.statusCode).toBe(200);
+    expect(promRes.headers['content-type']).toContain('text/plain');
+    expect(promRes.text).toContain('crypto_mcp_requests_total');
+    expect(promRes.text).toContain('crypto_mcp_kill_switch_active');
+  });
+
+  test('Risk config & emergency kill switch enforce trading halts and persist', async () => {
+    const initial = await request(app)
+      .get('/api/risk/status')
+      .set('Authorization', authHeader());
+    expect(initial.statusCode).toBe(200);
+    expect(initial.body.ok).toBe(true);
+
+    const update = await request(app)
+      .put('/api/risk/config')
+      .set('Authorization', authHeader())
+      .send({
+        maxOrderUsd: 250,
+        maxDailyUsd: 2000,
+        allowedPairs: ['BTC/USDT', 'ETH/USDT'],
+        blockedSymbols: ['SCAM/USDT']
+      });
+    expect(update.statusCode).toBe(200);
+    expect(update.body.data.maxOrderUsd).toBe(250);
+    expect(update.body.data.maxDailyUsd).toBe(2000);
+    expect(update.body.data.allowedPairs).toEqual(['BTC/USDT', 'ETH/USDT']);
+    expect(update.body.data.blockedSymbols).toEqual(['SCAM/USDT']);
+
+    const halt = await request(app)
+      .post('/api/risk/kill-switch')
+      .set('Authorization', authHeader())
+      .send({ active: true, reason: 'Volatility halt test' });
+    expect(halt.statusCode).toBe(200);
+    expect(halt.body.data.killSwitch).toBe(true);
+
+    const blockedExec = await request(app)
+      .post('/api/order/execute')
+      .set('Authorization', authHeader())
+      .send({
+        exchange: 'binance',
+        symbol: 'BTC/USDT',
+        type: 'limit',
+        side: 'buy',
+        amount: 0.001,
+        price: 50000,
+        execute: true
+      });
+    expect(blockedExec.statusCode).toBe(423);
+    expect(blockedExec.body.ok).toBe(false);
+
+    // Resume and clear pair overrides so test DB stays clean
+    const resume = await request(app)
+      .post('/api/risk/kill-switch')
+      .set('Authorization', authHeader())
+      .send({ active: false, reason: 'Test complete' });
+    expect(resume.statusCode).toBe(200);
+    expect(resume.body.data.killSwitch).toBe(false);
+  });
+
+  test('POST /api/order/pending -> /api/order/reject transitions atomically', async () => {
+    const pendingRes = await request(app)
+      .post('/api/order/pending')
+      .set('Authorization', authHeader())
+      .send({
+        exchange: 'binance',
+        symbol: 'BTC/USDT',
+        side: 'buy',
+        type: 'limit',
+        amount: 0.001,
+        price: 50000,
+        estimated_usd: 50
+      });
+    expect(pendingRes.statusCode).toBe(200);
+    const orderId = pendingRes.body.id;
+
+    const rejectRes = await request(app)
+      .post('/api/order/reject')
+      .set('Authorization', authHeader())
+      .send({ orderId, reason: 'Operator veto' });
+    expect(rejectRes.statusCode).toBe(200);
+    expect(rejectRes.body.status).toBe('rejected');
+
+    const secondReject = await request(app)
+      .post('/api/order/reject')
+      .set('Authorization', authHeader())
+      .send({ orderId, reason: 'Duplicate attempt' });
+    expect(secondReject.statusCode).toBe(409);
+  });
+
+  test('GET /api/audit and /api/orders/export return audit logs and safe CSV/JSON', async () => {
+    const auditRes = await request(app)
+      .get('/api/audit?limit=20')
+      .set('Authorization', authHeader());
+    expect(auditRes.statusCode).toBe(200);
+    expect(auditRes.body.ok).toBe(true);
+    expect(Array.isArray(auditRes.body.data)).toBe(true);
+    expect(auditRes.body.data.length).toBeGreaterThan(0);
+
+    const csvRes = await request(app)
+      .get('/api/orders/export?format=csv')
+      .set('Authorization', authHeader());
+    expect(csvRes.statusCode).toBe(200);
+    expect(csvRes.headers['content-type']).toContain('text/csv');
+    expect(csvRes.text).toContain('id,created_at,exchange,symbol,side,type,amount,price,dry_run,status,reasoning');
+
+    const jsonRes = await request(app)
+      .get('/api/orders/export?format=json')
+      .set('Authorization', authHeader());
+    expect(jsonRes.statusCode).toBe(200);
+    expect(jsonRes.headers['content-type']).toContain('application/json');
+    const parsed = JSON.parse(jsonRes.text);
+    expect(Array.isArray(parsed.orders)).toBe(true);
+  });
+});

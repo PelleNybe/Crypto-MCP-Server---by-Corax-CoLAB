@@ -130,3 +130,34 @@ def test_log_reasoning(mock_post):
     )
     assert "trade_id" in kwargs["json"]
     assert kwargs["json"]["trade_id"] == "test_trade_id_123"
+
+
+@patch("ccxt_mcp._make_exchange")
+def test_analyze_execution_impact_buy_and_thin_book(mock_make_exchange):
+    import ccxt_mcp
+
+    mock_ex = MagicMock()
+    mock_ex.fetch_order_book.return_value = {
+        "bids": [[99.0, 2.0], [98.0, 3.0]],
+        "asks": [[100.0, 1.0], [102.0, 2.0]],
+    }
+    mock_make_exchange.return_value = mock_ex
+
+    res = ccxt_mcp.analyze_execution_impact("binance", "BTC/USDT", "buy", 2.0, 20)
+    assert "error" not in res
+    assert res["sufficient_liquidity"] is True
+    assert res["best_bid"] == 99.0
+    assert res["best_ask"] == 100.0
+    assert res["vwap_fill_price"] == 101.0
+    assert res["slippage_bps"] == 100.0
+    assert res["levels_consumed"] == 2
+    assert res["estimated_notional_usd"] == 202.0
+    assert res["warning"] is not None
+
+    thin = ccxt_mcp.analyze_execution_impact("binance", "BTC/USDT", "sell", 10.0, 20)
+    assert thin["sufficient_liquidity"] is False
+    assert thin["filled_amount"] == 5.0
+    assert "Insufficient L2 depth" in thin["warning"]
+
+    assert "error" in ccxt_mcp.analyze_execution_impact("binance", "BTC/USDT", "hold", 1.0)
+    assert "error" in ccxt_mcp.analyze_execution_impact("binance", "BTC/USDT", "buy", 0.0)

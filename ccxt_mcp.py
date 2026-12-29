@@ -306,6 +306,102 @@ def fetch_trades(exchange: str, symbol: str, limit: int = 50) -> list:
         return [{"error": str(e)}]
 
 
+@mcp.tool()
+def analyze_execution_impact(
+    exchange: str,
+    symbol: str,
+    side: str,
+    amount: float,
+    limit: int = 50,
+) -> dict:
+    """
+    Walks the live L2 order book to estimate VWAP execution price, slippage (bps),
+    bid-ask spread (bps), order-book imbalance, and liquidity sufficiency pre-trade.
+    """
+    side_low = (side or "").lower().strip()
+    if side_low not in ("buy", "sell"):
+        return {"error": "side must be 'buy' or 'sell'"}
+    if amount <= 0:
+        return {"error": "amount must be greater than 0"}
+    try:
+        ex = _make_exchange(exchange)
+        book = ex.fetch_order_book(symbol, limit)
+        bids = book.get("bids") or []
+        asks = book.get("asks") or []
+        if not bids or not asks:
+            return {"error": f"Insufficient order book depth for {symbol} on {exchange}"}
+
+        best_bid = float(bids[0][0])
+        best_ask = float(asks[0][0])
+        mid_price = (best_bid + best_ask) / 2.0
+        spread_bps = ((best_ask - best_bid) / mid_price) * 10000.0 if mid_price > 0 else 0.0
+
+        bid_vol = sum(float(level[1]) for level in bids)
+        ask_vol = sum(float(level[1]) for level in asks)
+        total_vol = bid_vol + ask_vol
+        imbalance = ((bid_vol - ask_vol) / total_vol) if total_vol > 0 else 0.0
+
+        levels = asks if side_low == "buy" else bids
+        top_price = best_ask if side_low == "buy" else best_bid
+
+        remaining = float(amount)
+        filled = 0.0
+        cost = 0.0
+        levels_consumed = 0
+
+        for level in levels:
+            lvl_price = float(level[0])
+            lvl_qty = float(level[1])
+            if lvl_qty <= 0:
+                continue
+            take = min(remaining, lvl_qty)
+            cost += take * lvl_price
+            filled += take
+            remaining -= take
+            levels_consumed += 1
+            if remaining <= 1e-12:
+                remaining = 0.0
+                break
+
+        sufficient_liquidity = remaining == 0.0
+        vwap_fill_price = (cost / filled) if filled > 0 else top_price
+        if side_low == "buy":
+            slippage_bps = ((vwap_fill_price - top_price) / top_price) * 10000.0 if top_price > 0 else 0.0
+        else:
+            slippage_bps = ((top_price - vwap_fill_price) / top_price) * 10000.0 if top_price > 0 else 0.0
+        slippage_bps = max(0.0, slippage_bps)
+
+        warning = None
+        if not sufficient_liquidity:
+            warning = (
+                f"Insufficient L2 depth in top {limit} levels: filled {filled:.6f} of {amount:.6f}."
+            )
+        elif slippage_bps > 50.0:
+            warning = f"High estimated slippage ({slippage_bps:.1f} bps). Consider splitting or using a limit order."
+
+        return {
+            "exchange": exchange,
+            "symbol": symbol,
+            "side": side_low,
+            "amount": float(amount),
+            "filled_amount": round(filled, 8),
+            "sufficient_liquidity": sufficient_liquidity,
+            "best_bid": round(best_bid, 8),
+            "best_ask": round(best_ask, 8),
+            "mid_price": round(mid_price, 8),
+            "spread_bps": round(spread_bps, 2),
+            "vwap_fill_price": round(vwap_fill_price, 8),
+            "slippage_bps": round(slippage_bps, 2),
+            "estimated_notional_usd": round(cost, 4),
+            "order_book_imbalance": round(imbalance, 4),
+            "levels_consumed": levels_consumed,
+            "warning": warning,
+        }
+    except Exception as e:
+        logger.error(f"Error in analyze_execution_impact: {e}")
+        return {"error": str(e)}
+
+
 if __name__ == "__main__":
     print(
         "Starting ccxt_mcp on http://0.0.0.0:7001/mcp — Crypto MCP Server (Corax CoLAB - The Future of Edge AI & Blockchain)"

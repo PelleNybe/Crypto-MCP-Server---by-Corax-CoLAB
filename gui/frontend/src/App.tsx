@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import React from 'react'
-import { Loader } from 'lucide-react'
+import { AlertOctagon, Command, Loader, LogOut } from 'lucide-react'
 import './styles.css'
 import socket from './socket'
 
@@ -8,6 +8,9 @@ import PortfolioPanel from './components/PortfolioPanel'
 import TickerPanel from './components/TickerPanel'
 import OrderPanel from './components/OrderPanel'
 import OrdersLogPanel from './components/OrdersLogPanel'
+import ErrorBoundary from './components/ErrorBoundary'
+import CommandPalette, { type CommandItem } from './components/CommandPalette'
+import { downloadProtectedExport } from './utils/exportOrders'
 
 const RiskRadarPanel = React.lazy(() => import('./components/features/RiskRadarPanel'))
 const MarketSentimentAnalyzer = React.lazy(() => import('./components/features/MarketSentimentAnalyzer'))
@@ -35,9 +38,10 @@ const ArbitrageWormhole = React.lazy(() => import('./components/features/Arbitra
 
 const GlobalWeatherSystem = React.lazy(() => import('./components/features/GlobalWeatherSystem'))
 const BotFleetPanel = React.lazy(() => import('./components/features/BotFleetPanel'))
+const RiskCommandPanel = React.lazy(() => import('./components/features/RiskCommandPanel'))
 
 import { TiltWrapper } from './components/TiltWrapper'
-import { setAuthToken, clearAuthToken } from './auth'
+import { setAuthToken, clearAuthToken, authenticatedFetch } from './auth'
 import NeonToasts from './components/NeonToasts'
 
 const MatrixRain = React.memo(() => {
@@ -107,8 +111,10 @@ export default function App() {
   const [isLoggingIn, setIsLoggingIn] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
   const [socketConnected, setSocketConnected] = useState(false)
-  const [activeTab, setActiveTab] = useState('dashboard') // dashboard, analytics, system
+  const [activeTab, setActiveTab] = useState('dashboard') // dashboard, analytics, risk, system, bots
   const [sentiment, setSentiment] = useState<'bull' | 'bear' | 'neutral'>('neutral')
+  const [killSwitchActive, setKillSwitchActive] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   const handleSetBull = useCallback(() => {
     setSentiment('bull');
@@ -128,22 +134,104 @@ export default function App() {
   useEffect(() => {
     const handleConnect = () => setSocketConnected(true)
     const handleDisconnect = () => setSocketConnected(false)
+    const handleRiskUpdate = (status: any) => {
+      if (status && typeof status.killSwitch === 'boolean') {
+        setKillSwitchActive(status.killSwitch);
+      }
+    };
     const handleAuthError = () => {
       clearAuthToken();
       socket.disconnect();
       setIsAuthenticated(false);
+      setPaletteOpen(false);
       setAuthError('Session expired or unauthorized. Please sign in again.');
     };
     socket.on('connect', handleConnect)
     socket.on('disconnect', handleDisconnect)
+    socket.on('risk_updated', handleRiskUpdate)
     window.addEventListener('auth_error', handleAuthError)
     if(socket.connected) { setTimeout(() => setSocketConnected(true), 0) }
     return () => {
       socket.off('connect', handleConnect)
       socket.off('disconnect', handleDisconnect)
+      socket.off('risk_updated', handleRiskUpdate)
       window.removeEventListener('auth_error', handleAuthError)
     }
   }, [])
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    authenticatedFetch('/api/risk/status')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && d.data) {
+          setKillSwitchActive(Boolean(d.data.killSwitch));
+        }
+      })
+      .catch(() => {});
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isAuthenticated]);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await authenticatedFetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Ignore logout network error
+    }
+    clearAuthToken();
+    socket.disconnect();
+    setPaletteOpen(false);
+    setIsAuthenticated(false);
+  }, []);
+
+  const handleQuickKillSwitch = useCallback(async (active: boolean) => {
+    try {
+      const res = await authenticatedFetch('/api/risk/kill-switch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          active,
+          reason: active ? 'Header emergency halt' : 'Resumed from command bar',
+          haltBots: active
+        })
+      });
+      const data = await res.json();
+      if (data?.ok && data.data) {
+        setKillSwitchActive(Boolean(data.data.killSwitch));
+      }
+    } catch {
+      // Handled via Risk & Audit panel toast when user inspects status
+    }
+  }, []);
+
+  const commandItems = useMemo<CommandItem[]>(() => [
+    { id: 'tab-dashboard', label: 'Go to Dashboard', group: 'Navigation', action: () => setActiveTab('dashboard') },
+    { id: 'tab-analytics', label: 'Go to Analytics & 3D Visualizers', group: 'Navigation', action: () => setActiveTab('analytics') },
+    { id: 'tab-risk', label: 'Go to Risk & Audit Command Center', group: 'Navigation', action: () => setActiveTab('risk') },
+    { id: 'tab-system', label: 'Go to System Health & Logs', group: 'Navigation', action: () => setActiveTab('system') },
+    { id: 'tab-bots', label: 'Go to Bot Fleet', group: 'Navigation', action: () => setActiveTab('bots') },
+    {
+      id: 'kill-toggle',
+      label: killSwitchActive ? 'Resume Trading (Disengage Kill Switch)' : 'Engage Emergency Kill Switch',
+      group: 'Safety',
+      hint: killSwitchActive ? 'LIVE' : 'HALT',
+      action: () => handleQuickKillSwitch(!killSwitchActive)
+    },
+    { id: 'export-csv', label: 'Export Orders Compliance CSV', group: 'Compliance', action: () => { downloadProtectedExport('csv').catch(() => {}); } },
+    { id: 'export-json', label: 'Export Orders Compliance JSON', group: 'Compliance', action: () => { downloadProtectedExport('json').catch(() => {}); } },
+    { id: 'sent-bull', label: 'Switch Theme: Bull Mode', group: 'Theme', action: handleSetBull },
+    { id: 'sent-neutral', label: 'Switch Theme: Neutral Mode', group: 'Theme', action: handleSetNeutral },
+    { id: 'sent-bear', label: 'Switch Theme: Bear Mode', group: 'Theme', action: handleSetBear },
+    { id: 'logout', label: 'Sign Out', group: 'Session', action: handleLogout }
+  ], [killSwitchActive, handleQuickKillSwitch, handleSetBull, handleSetNeutral, handleSetBear, handleLogout]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,20 +330,46 @@ export default function App() {
         pointerEvents: 'none'
       }}></div>
 
-      {/* Sentiment Toggles (Manual override) */}
-      <div style={{ position: 'absolute', top: 20, right: 20, zIndex: 9999, display: 'flex', gap: '10px', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginRight: '10px' }}>
-          <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: socketConnected ? '#10b981' : '#ef4444', boxShadow: `0 0 8px ${socketConnected ? '#10b981' : '#ef4444'}` }}></div>
-          <span style={{ color: '#fff', fontSize: '12px', fontFamily: 'monospace' }}>{socketConnected ? 'WS LIVE' : 'WS DISCONNECTED'}</span>
+      {/* Persistent Emergency Kill Switch Banner */}
+      {killSwitchActive && (
+        <div role="alert" className="mono" style={{ position: 'relative', zIndex: 20, background: 'rgba(153, 27, 27, 0.92)', color: '#fecaca', padding: '10px 20px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', borderBottom: '1px solid #ef4444', fontSize: '12px', flexWrap: 'wrap' }}>
+          <AlertOctagon size={16} />
+          <strong>EMERGENCY KILL SWITCH ENGAGED — ALL LIVE ORDERS &amp; APPROVALS ARE HALTED</strong>
+          <button type="button" onClick={() => setActiveTab('risk')} className="btn-outline" style={{ padding: '3px 10px', fontSize: '11px', borderColor: '#fecaca', color: '#fff' }}>
+            Open Risk Center
+          </button>
         </div>
-        <button aria-label="Set Bull Market Mode" aria-pressed={sentiment === 'bull'} onClick={handleSetBull} className="btn-outline" style={{ color: '#10b981', borderColor: sentiment === 'bull' ? '#10b981' : '#333' }}>BULL MODE</button>
-        <button aria-label="Set Neutral Market Mode" aria-pressed={sentiment === 'neutral'} onClick={handleSetNeutral} className="btn-outline" style={{ color: '#60a5fa', borderColor: sentiment === 'neutral' ? '#60a5fa' : '#333' }}>NEUTRAL</button>
-        <button aria-label="Set Bear Market Mode" aria-pressed={sentiment === 'bear'} onClick={handleSetBear} className="btn-outline" style={{ color: '#ef4444', borderColor: sentiment === 'bear' ? '#ef4444' : '#333' }}>BEAR MODE</button>
+      )}
+
+      {/* Top Command Bar */}
+      <div style={{ position: 'relative', zIndex: 15, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px', padding: '10px 20px', flexWrap: 'wrap', background: 'rgba(2, 2, 5, 0.75)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginRight: 'auto' }}>
+          <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: socketConnected ? '#10b981' : '#ef4444', boxShadow: `0 0 8px ${socketConnected ? '#10b981' : '#ef4444'}` }}></div>
+          <span style={{ color: '#fff', fontSize: '11px', fontFamily: 'monospace' }}>{socketConnected ? 'WS LIVE' : 'WS DISCONNECTED'}</span>
+        </div>
+        <button type="button" aria-label="Open Command Palette" onClick={() => setPaletteOpen(true)} className="btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '11px' }}>
+          <Command size={12} /> ⌘K
+        </button>
+        <button
+          type="button"
+          onClick={() => handleQuickKillSwitch(!killSwitchActive)}
+          className={killSwitchActive ? 'btn-primary' : 'btn-danger'}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '11px' }}
+        >
+          <AlertOctagon size={12} /> {killSwitchActive ? 'RESUME' : 'KILL SWITCH'}
+        </button>
+        <button aria-label="Set Bull Market Mode" aria-pressed={sentiment === 'bull'} onClick={handleSetBull} className="btn-outline" style={{ padding: '5px 10px', fontSize: '11px', color: '#10b981', borderColor: sentiment === 'bull' ? '#10b981' : '#333' }}>BULL</button>
+        <button aria-label="Set Neutral Market Mode" aria-pressed={sentiment === 'neutral'} onClick={handleSetNeutral} className="btn-outline" style={{ padding: '5px 10px', fontSize: '11px', color: '#60a5fa', borderColor: sentiment === 'neutral' ? '#60a5fa' : '#333' }}>NEUTRAL</button>
+        <button aria-label="Set Bear Market Mode" aria-pressed={sentiment === 'bear'} onClick={handleSetBear} className="btn-outline" style={{ padding: '5px 10px', fontSize: '11px', color: '#ef4444', borderColor: sentiment === 'bear' ? '#ef4444' : '#333' }}>BEAR</button>
+        <button type="button" aria-label="Sign Out" onClick={handleLogout} className="btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '11px' }}>
+          <LogOut size={12} /> LOGOUT
+        </button>
       </div>
 
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} commands={commandItems} />
 
       {/* Cyberpunk Navigation Tabs */}
-      <div role="tablist" style={{ display: 'flex', justifyContent: 'center', gap: '20px', padding: '20px', position: 'relative', zIndex: 10, borderBottom: '1px solid rgba(16, 185, 129, 0.2)', marginBottom: '20px', background: 'rgba(2, 2, 5, 0.8)', backdropFilter: 'blur(10px)' }}>
+      <div role="tablist" style={{ display: 'flex', justifyContent: 'center', gap: '14px', padding: '16px 20px', position: 'relative', zIndex: 10, borderBottom: '1px solid rgba(16, 185, 129, 0.2)', marginBottom: '20px', background: 'rgba(2, 2, 5, 0.8)', backdropFilter: 'blur(10px)', flexWrap: 'wrap' }}>
         <button role="tab" aria-selected={activeTab === 'dashboard'} aria-label="Dashboard Tab"
           onClick={() => setActiveTab('dashboard')}
           className="btn-outline"
@@ -263,7 +377,7 @@ export default function App() {
             borderColor: activeTab === 'dashboard' ? 'var(--primary-border)' : 'rgba(255,255,255,0.2)',
             color: activeTab === 'dashboard' ? 'var(--primary-border)' : '#fff',
             boxShadow: activeTab === 'dashboard' ? '0 0 10px var(--primary-glow)' : 'none',
-            fontSize: '16px', padding: '10px 20px', fontWeight: activeTab === 'dashboard' ? 'bold' : 'normal'
+            fontSize: '14px', padding: '9px 18px', fontWeight: activeTab === 'dashboard' ? 'bold' : 'normal'
           }}
         >DASHBOARD</button>
         <button role="tab" aria-selected={activeTab === 'analytics'} aria-label="Analytics Tab"
@@ -273,9 +387,19 @@ export default function App() {
             borderColor: activeTab === 'analytics' ? 'var(--primary-border)' : 'rgba(255,255,255,0.2)',
             color: activeTab === 'analytics' ? 'var(--primary-border)' : '#fff',
             boxShadow: activeTab === 'analytics' ? '0 0 10px var(--primary-glow)' : 'none',
-            fontSize: '16px', padding: '10px 20px', fontWeight: activeTab === 'analytics' ? 'bold' : 'normal'
+            fontSize: '14px', padding: '9px 18px', fontWeight: activeTab === 'analytics' ? 'bold' : 'normal'
           }}
         >ANALYTICS</button>
+        <button role="tab" aria-selected={activeTab === 'risk'} aria-label="Risk and Audit Tab"
+          onClick={() => setActiveTab('risk')}
+          className="btn-outline"
+          style={{
+            borderColor: activeTab === 'risk' ? '#f59e0b' : 'rgba(255,255,255,0.2)',
+            color: activeTab === 'risk' ? '#f59e0b' : '#fff',
+            boxShadow: activeTab === 'risk' ? '0 0 10px rgba(245, 158, 11, 0.4)' : 'none',
+            fontSize: '14px', padding: '9px 18px', fontWeight: activeTab === 'risk' ? 'bold' : 'normal'
+          }}
+        >RISK &amp; AUDIT</button>
         <button role="tab" aria-selected={activeTab === 'system'} aria-label="System Logs Tab"
           onClick={() => setActiveTab('system')}
           className="btn-outline"
@@ -283,7 +407,7 @@ export default function App() {
             borderColor: activeTab === 'system' ? 'var(--primary-border)' : 'rgba(255,255,255,0.2)',
             color: activeTab === 'system' ? 'var(--primary-border)' : '#fff',
             boxShadow: activeTab === 'system' ? '0 0 10px var(--primary-glow)' : 'none',
-            fontSize: '16px', padding: '10px 20px', fontWeight: activeTab === 'system' ? 'bold' : 'normal'
+            fontSize: '14px', padding: '9px 18px', fontWeight: activeTab === 'system' ? 'bold' : 'normal'
           }}
         >SYSTEM LOGS</button>
         <button role="tab" aria-selected={activeTab === 'bots'} aria-label="Bot Fleet Tab"
@@ -293,19 +417,16 @@ export default function App() {
             borderColor: activeTab === 'bots' ? 'var(--primary-border)' : 'rgba(255,255,255,0.2)',
             color: activeTab === 'bots' ? 'var(--primary-border)' : '#fff',
             boxShadow: activeTab === 'bots' ? '0 0 10px var(--primary-glow)' : 'none',
-            fontSize: '16px', padding: '10px 20px', fontWeight: activeTab === 'bots' ? 'bold' : 'normal'
+            fontSize: '14px', padding: '9px 18px', fontWeight: activeTab === 'bots' ? 'bold' : 'normal'
           }}
         >BOT FLEET</button>
       </div>
 
       <div className="main-grid" style={{ position: 'relative', zIndex: 1, padding: '20px', maxWidth: '1600px', margin: '0 auto' }}>
-
-
-
-
+      <ErrorBoundary moduleName={activeTab} key={activeTab}>
       <React.Suspense fallback={<div style={{color: '#10b981', textAlign: 'center', padding: '20px'}}>Loading Holographic Components...</div>}>
         {activeTab === 'dashboard' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="dashboard-two-col">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <PortfolioPanel />
               <TickerPanel />
@@ -320,7 +441,7 @@ export default function App() {
         )}
 
         {activeTab === 'analytics' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="dashboard-two-col">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <QuantumRiskMap />
               <RiskRadarPanel />
@@ -341,10 +462,14 @@ export default function App() {
           </div>
         )}
 
+        {activeTab === 'risk' && (
+          <RiskCommandPanel />
+        )}
+
         {activeTab === 'system' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <SystemOverview />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+            <div className="dashboard-two-col">
               <OrdersLogPanel />
               <AlgoGridArchitect />
             </div>
@@ -359,6 +484,7 @@ export default function App() {
         )}
 
       </React.Suspense>
+      </ErrorBoundary>
       </div>
 
       {/* Cyberpunk Footer with subtle credits & sponsor link */}

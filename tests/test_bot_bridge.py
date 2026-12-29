@@ -230,3 +230,24 @@ def test_strategy_doctor_diagnosis():
     assert "MEME/USDT" in diag["blacklist_candidates"]
     assert "BTC/USDT" in diag["top_pairs"]
     assert any("Low recent win rate" in r for r in diag["recommendations"])
+
+
+@pytest.mark.asyncio
+async def test_strategy_doctor_uses_llm_port_7015_and_generate_text(monkeypatch):
+    monkeypatch.delenv("MCP_LLM", raising=False)
+    assert ":7015/" in strategy_doctor.MCP_LLM_URL
+
+    calls = []
+
+    async def fake_call(client, url, tool, args):
+        calls.append((url, tool, args))
+        if tool == "analyze_trade_performance":
+            return {"ok": True, "recent_closed_count": 6, "recent_win_rate": 0.5, "worst_pairs": [], "top_pairs": []}
+        if tool == "generate_text":
+            return {"model": "test", "response": "Tighten stops."}
+        return {"ok": True}
+
+    monkeypatch.setattr(strategy_doctor, "call_mcp_tool", fake_call)
+    report = await strategy_doctor.run_doctor(use_llm=True)
+    assert report["llm_review"] == {"model": "test", "response": "Tighten stops."}
+    assert any(tool == "generate_text" for _, tool, _ in calls)

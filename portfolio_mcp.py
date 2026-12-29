@@ -158,6 +158,11 @@ async def fetch_exchange_balance(exch_low: str) -> Dict[str, Any]:
 
 
 @mcp.tool()
+def ping() -> str:
+    return "portfolio_mcp alive — Crypto MCP Server (Corax CoLAB)"
+
+
+@mcp.tool()
 async def portfolio_value(exchanges: List[str]) -> Dict[str, Any]:
     tasks = []
     for exch in exchanges:

@@ -6,6 +6,9 @@ services:
     environment:
       - PORT=4000
       - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD}
+      - MAX_TRADE_USD=${MAX_TRADE_USD:-100.0}
+      - MAX_DAILY_USD=${MAX_DAILY_USD:-1000.0}
+      - ALLOWED_PAIRS=${ALLOWED_PAIRS:-}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4000,http://localhost}
       - MCP_CCXT=http://mcp_ccxt:7001/mcp
       - MCP_ONCHAIN=http://mcp_onchain:7002/mcp
@@ -25,6 +28,12 @@ services:
     depends_on:
       - mcp_ccxt
       - mcp_portfolio
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
 
   frontend:
@@ -32,13 +41,25 @@ services:
     ports:
       - "80:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
 
   redis:
     image: redis:alpine
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
 
   mcp_ccxt:

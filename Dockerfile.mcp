@@ -6,8 +6,11 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code
+# Copy source code and drop privileges to non-root user
+RUN adduser --disabled-password --gecos "" mcpuser
 COPY . .
+RUN mkdir -p /app/data && chown -R mcpuser:mcpuser /app
+USER mcpuser
 
 # Set default command (override in docker-compose)
 CMD ["python", "ccxt_mcp.py"]
