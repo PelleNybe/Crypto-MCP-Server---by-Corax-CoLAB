@@ -28,6 +28,11 @@ import threading
 
 _CACHE_LOCK = threading.Lock()
 _CACHE = {"prices": {}, "timestamp": 0, "mapping": None, "mapping_timestamp": 0}
+_SYMBOL_ALIASES = {
+    "NANO": "XNO",  # Kraken reports Nano as NANO while CoinGecko lists it as XNO
+    "XBT": "BTC",   # Legacy Kraken/exchange ticker alias for Bitcoin
+    "XDG": "DOGE",  # Legacy Kraken ticker alias for Dogecoin
+}
 CACHE_TTL = int(os.getenv("PORTFOLIO_CACHE_TTL", "30"))
 MAPPING_TTL = int(os.getenv("PORTFOLIO_MAPPING_TTL", "3600"))
 
@@ -66,7 +71,8 @@ def _get_prices_coingecko(symbols: List[str]) -> Dict[str, float]:
         mapping_cache = _CACHE.get("mapping", {})
         for key in upper_symbols:
             if key not in prices_cache:
-                if coin_id := mapping_cache.get(key):
+                lookup_key = _SYMBOL_ALIASES.get(key, key)
+                if coin_id := mapping_cache.get(lookup_key):
                     missing_keys.append(key)
                     missing_ids.append(coin_id)
 
@@ -85,14 +91,18 @@ def _get_prices_coingecko(symbols: List[str]) -> Dict[str, float]:
 
 
 async def _get_price_ccxt(exchange, symbol):
-    if symbol.upper() in ("USD", "USDT", "USDC", "DAI", "BUSD"):
+    sym_upper = symbol.upper()
+    if sym_upper in ("USD", "USDT", "USDC", "DAI", "BUSD"):
         return 1.0
-    pair = f"{symbol}/USDT"
-    try:
-        t = await exchange.fetch_ticker(pair)
-        return t.get("last")
-    except Exception:
-        return None
+    for quote in ("USDT", "USD"):
+        pair = f"{symbol}/{quote}"
+        try:
+            t = await exchange.fetch_ticker(pair)
+            if t and t.get("last") is not None:
+                return t.get("last")
+        except Exception:
+            continue
+    return None
 
 
 async def fetch_exchange_balance(exch_low: str) -> Dict[str, Any]:

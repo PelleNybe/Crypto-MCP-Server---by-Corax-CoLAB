@@ -163,7 +163,7 @@ app.use(cors(corsOptions));
 app.use(bodyParser.json({ limit: '10kb' }));
 
 // Public Kubernetes-style liveness & readiness probes
-app.get('/healthz', (req, res) => {
+app.get('/healthz', apiLimiter, (req, res) => {
   res.json({
     ok: true,
     status: 'alive',
@@ -172,7 +172,7 @@ app.get('/healthz', (req, res) => {
   });
 });
 
-app.get('/readyz', (req, res) => {
+app.get('/readyz', apiLimiter, (req, res) => {
   db.get('SELECT 1 AS ok', [], (err) => {
     if (err) {
       return res.status(503).json({ ok: false, status: 'not_ready', db: 'error' });

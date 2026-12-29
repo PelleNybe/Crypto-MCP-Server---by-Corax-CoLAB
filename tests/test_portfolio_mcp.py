@@ -75,6 +75,33 @@ class TestPortfolioMCP(unittest.IsolatedAsyncioTestCase):
         # Assertions
         self.assertEqual(results.get('error'), 'Unsupported exchange: non_existent_exchange')
 
+    def test_coingecko_symbol_alias_nano_to_xno(self):
+        portfolio_mcp.cg.get_coins_list.return_value = [
+            {"id": "nano", "symbol": "xno", "name": "Nano"},
+            {"id": "bitcoin", "symbol": "btc", "name": "Bitcoin"},
+        ]
+        portfolio_mcp.cg.get_price.return_value = {
+            "nano": {"usd": 1.25},
+            "bitcoin": {"usd": 50000.0},
+        }
+        prices = portfolio_mcp._get_prices_coingecko(["NANO", "XBT"])
+        self.assertEqual(prices.get("NANO"), 1.25)
+        self.assertEqual(prices.get("XBT"), 50000.0)
+
+    async def test_get_price_ccxt_falls_back_to_usd_pair(self):
+        mock_ex = AsyncMock()
+
+        async def fake_fetch_ticker(pair):
+            if pair == "NANO/USDT":
+                raise Exception("Pair not found")
+            if pair == "NANO/USD":
+                return {"last": 1.2}
+            raise Exception("Unexpected pair")
+
+        mock_ex.fetch_ticker.side_effect = fake_fetch_ticker
+        price = await portfolio_mcp._get_price_ccxt(mock_ex, "NANO")
+        self.assertEqual(price, 1.2)
+
 
 if __name__ == "__main__":
     unittest.main()
